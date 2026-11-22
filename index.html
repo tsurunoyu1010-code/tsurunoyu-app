@@ -346,7 +346,8 @@ const LISTS = {
       "火曜分のゴミ捨て","塩素投入","浴場消灯","バーナー電源切る","バレルサウナ電源入れる"]}
   ]},
   duty: { name:"業務チェック", doc:"duty", shifts:SH4, source:"業務チェック&不足品報告表", sections:[
-    { id:"start", name:"出勤時", shifts:SH4, items:["連絡・infoノートチェック"]},
+    { id:"start", name:"出勤時", shifts:SH4, items:["連絡・infoノートチェック",
+      {id:"start01",t:"ゴミ出し",shifts:["朝"]},{id:"start02",t:"外回り清掃",shifts:["朝"]},{id:"start03",t:"店外清掃",shifts:["朝"]}]},
     { id:"outside", name:"外回りの掃き掃除（交代時）", shifts:SH4, dueKey:"out", items:["外回りの掃き掃除",{id:"round19",t:"ランドリーゴミ捨て"}],
       shiftNotes:{"朝":"オープン（6:00）前に","昼":"浴場清掃・ロビー清掃が終わってから、オープン（12:00）前に","夕":"出勤したら引き継ぎのタイミングで","夜":"出勤したら引き継ぎのタイミングで"}},
     /* ID は前の版の番号をそのまま使う（過去の記録とずれないように）。times＝やる回数、auto＝浴槽点検と連動、shifts＝そのシフトだけ */
