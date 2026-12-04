@@ -96,12 +96,12 @@ function notify_(pin, id, voice, memo, who) {
   return to.length;
 }
 
-/* ===== Trello：今すぐ対応 → 「優先度高め」の下、会議で話す → 「優先度低め」の下にカードを足す =====
+/* ===== Trello：今すぐ対応 → 「優先度：高」の下、会議で話す → 「優先度：低」の下にカードを足す =====
  * スクリプト プロパティ（プロジェクトの設定 → スクリプト プロパティ）に入れる：
  *   TRELLO_KEY   … https://trello.com/power-ups/admin で作ったAPIキー
  *   TRELLO_TOKEN … そのキーで発行したトークン
  *   TRELLO_BOARD … ボードURL https://trello.com/b/XXXXXXXX/... の XXXXXXXX
- * ボードの中で「優先度高め」「優先度低め」という名前のカード（区切り）がある列を自動で探す。
+ * 名前に「お客様」が入った列に入れる。区切りカード「優先度：高」「優先度：低」がなければ自動でつくる。
  */
 function trello_(pin, id, voice, memo, who, kind) {
   checkPin_(pin);
@@ -110,18 +110,22 @@ function trello_(pin, id, voice, memo, who, kind) {
   if (!key || !token || !board) throw new Error("no trello");
   const auth = "key=" + encodeURIComponent(key) + "&token=" + encodeURIComponent(token);
   const get = u => JSON.parse(UrlFetchApp.fetch("https://api.trello.com/1" + u + (u.indexOf("?") < 0 ? "?" : "&") + auth).getContentText());
-  const cards = get("/boards/" + board + "/cards/open?fields=name,pos,idList");
-  const label = kind === "今すぐ対応" ? "優先度高め" : "優先度低め";
-  const sep = cards.find(c => c.name.indexOf(label) >= 0);
-  if (!sep) throw new Error("no trello sep");
-  const inList = cards.filter(c => c.idList === sep.idList).sort((a, b) => a.pos - b.pos);
+  const list = get("/boards/" + board + "/lists?filter=open&fields=name").find(l => /お客様/.test(l.name));
+  if (!list) throw new Error("no trello list");
+  const cards = get("/lists/" + list.id + "/cards?fields=name,pos");
+  const post = (u, body) => JSON.parse(UrlFetchApp.fetch("https://api.trello.com/1" + u + "?" + auth, {
+    method: "post", contentType: "application/json", payload: JSON.stringify(body) }).getContentText());
+  // 区切りカード「優先度：高」「優先度：低」がなければ自動でつくる（高を一番上、低をその下）
+  const find = re => cards.find(c => re.test(c.name));
+  let hi = find(/優先度.?高/), lo = find(/優先度.?低/);
+  if (!hi) { hi = post("/cards", { idList: list.id, name: "優先度：高", pos: "top" }); cards.push(hi); }
+  if (!lo) { lo = post("/cards", { idList: list.id, name: "優先度：低", pos: "bottom" }); cards.push(lo); }
+  const sep = kind === "今すぐ対応" ? hi : lo;
+  const inList = cards.sort((a, b) => a.pos - b.pos);
   const next = inList[inList.findIndex(c => c.id === sep.id) + 1];
   const pos = next ? (sep.pos + next.pos) / 2 : sep.pos + 65536;
   const title = (kind === "今すぐ対応" ? "【今すぐ対応】" : "【会議で話す】") + id + " " + String(voice).replace(/\s+/g, " ").slice(0, 40);
   const desc = "お客様の声：\n" + voice + "\n\nメモ：" + (memo || "（なし）") + "\n入れた人：" + (who || "") + "\n\n" + APP_URL;
-  UrlFetchApp.fetch("https://api.trello.com/1/cards?" + auth, {
-    method: "post", contentType: "application/json",
-    payload: JSON.stringify({ idList: sep.idList, name: title, desc: desc, pos: pos })
-  });
+  post("/cards", { idList: list.id, name: title, desc: desc, pos: pos });
   return true;
 }
