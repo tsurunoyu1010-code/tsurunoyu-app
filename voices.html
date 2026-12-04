@@ -346,6 +346,9 @@ document.addEventListener("click",async ev=>{
     const line=today()+" "+S.name+"【"+kind+"】"+(note||"");
     const q=(r.v[C.staff]?r.v[C.staff]+"\n":"")+line;
     if(!(await write(r,{Q:q},kind==="今すぐ対応"?"今すぐ対応に入れました":kind==="会議で話す"?"会議で話すに入れました":"記録しました"))) return;
+    if(kind==="今すぐ対応"||kind==="会議で話す"){
+      api("trello",S.pin,r.v[C.id],r.v[C.voice],note,S.name,kind).catch(e=>toast(e.message==="no trello"?"Trelloの設定がまだです":e.message==="no trello sep"?"Trelloに「優先度高め／低め」のカードが見つかりません":"Trelloに入れられませんでした。記録は残っています"));
+    }
     if(kind==="今すぐ対応"){
       try{const n=await api("notify",S.pin,r.v[C.id],r.v[C.voice],note,S.name);toast("社員 "+n+" 人にメールを送りました")}
       catch(e){toast(e.message==="no emails"?"送り先のメールアドレスがありません（業務記録の設定で入れてください）":"メールを送れませんでした。記録は残っています")}

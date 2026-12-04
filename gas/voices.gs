@@ -15,7 +15,7 @@ function doPost(e) {
   let out;
   try {
     const req = JSON.parse(e.postData.contents);
-    const fn = { list: list_, write: write_, ping: ping_, notify: notify_ }[req.fn];
+    const fn = { list: list_, write: write_, ping: ping_, notify: notify_, trello: trello_ }[req.fn];
     if (!fn) throw new Error("unknown fn");
     out = { ok: true, result: fn.apply(null, req.args || []) };
   } catch (err) {
@@ -94,4 +94,34 @@ function notify_(pin, id, voice, memo, who) {
       "対応したら、アプリでこの声をひらいて「対応した」を押し、やったことを書いてください。\n" + APP_URL + "\n"
   });
   return to.length;
+}
+
+/* ===== Trello：今すぐ対応 → 「優先度高め」の下、会議で話す → 「優先度低め」の下にカードを足す =====
+ * スクリプト プロパティ（プロジェクトの設定 → スクリプト プロパティ）に入れる：
+ *   TRELLO_KEY   … https://trello.com/power-ups/admin で作ったAPIキー
+ *   TRELLO_TOKEN … そのキーで発行したトークン
+ *   TRELLO_BOARD … ボードURL https://trello.com/b/XXXXXXXX/... の XXXXXXXX
+ * ボードの中で「優先度高め」「優先度低め」という名前のカード（区切り）がある列を自動で探す。
+ */
+function trello_(pin, id, voice, memo, who, kind) {
+  checkPin_(pin);
+  const P = PropertiesService.getScriptProperties();
+  const key = P.getProperty("TRELLO_KEY"), token = P.getProperty("TRELLO_TOKEN"), board = P.getProperty("TRELLO_BOARD");
+  if (!key || !token || !board) throw new Error("no trello");
+  const auth = "key=" + encodeURIComponent(key) + "&token=" + encodeURIComponent(token);
+  const get = u => JSON.parse(UrlFetchApp.fetch("https://api.trello.com/1" + u + (u.indexOf("?") < 0 ? "?" : "&") + auth).getContentText());
+  const cards = get("/boards/" + board + "/cards/open?fields=name,pos,idList");
+  const label = kind === "今すぐ対応" ? "優先度高め" : "優先度低め";
+  const sep = cards.find(c => c.name.indexOf(label) >= 0);
+  if (!sep) throw new Error("no trello sep");
+  const inList = cards.filter(c => c.idList === sep.idList).sort((a, b) => a.pos - b.pos);
+  const next = inList[inList.findIndex(c => c.id === sep.id) + 1];
+  const pos = next ? (sep.pos + next.pos) / 2 : sep.pos + 65536;
+  const title = (kind === "今すぐ対応" ? "【今すぐ対応】" : "【会議で話す】") + id + " " + String(voice).replace(/\s+/g, " ").slice(0, 40);
+  const desc = "お客様の声：\n" + voice + "\n\nメモ：" + (memo || "（なし）") + "\n入れた人：" + (who || "") + "\n\n" + APP_URL;
+  UrlFetchApp.fetch("https://api.trello.com/1/cards?" + auth, {
+    method: "post", contentType: "application/json",
+    payload: JSON.stringify({ idList: sep.idList, name: title, desc: desc, pos: pos })
+  });
+  return true;
 }
