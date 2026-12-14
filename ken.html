@@ -73,7 +73,7 @@ small.note{display:block;opacity:.8;margin-top:6px}
 <a href="#log">記録を見る</a>
 </div></nav>
 <main>
-<div id="load">記録を読みこんでいます…</div><div class="card" id="pinbox" hidden><b>PIN を入れてください</b><p>業務記録（チェック表）・お客様の声と同じ PIN です。この iPad は次から覚えます。</p><input id="pinIn" type="password" inputmode="numeric" autocomplete="off"><div class="acts"><button type="button" id="pinOk">これでOK</button></div><div class="msg ng" id="pinmsg"></div></div>
+<div id="load">記録を読みこんでいます…</div><div class="card" id="pinbox" hidden><b>PIN を入れてください</b><p>共通入浴券アプリの PIN です（業務記録・お客様の声とは別）。この iPad は次から覚えます。</p><input id="pinIn" type="password" inputmode="numeric" autocomplete="off"><div class="acts"><button type="button" id="pinOk">これでOK</button></div><div class="msg ng" id="pinmsg"></div></div>
 
 <section class="v" id="v-home">
 <h2>きょうの作業</h2>
@@ -230,7 +230,7 @@ const KIND=KEN_KIND,FIELDS=KEN_FIELDS;
 /* 業務記録・お客様の声と同じ端末の記憶（tny_ で始まる） */
 function lsGet(k){try{return localStorage.getItem("tny_"+k)}catch(e){return null}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem("tny_"+k);else localStorage.setItem("tny_"+k,v)}catch(e){}}
-let PIN=lsGet("kenPin")||lsGet("voicePin")||"";
+let PIN=lsGet("kenPin")||"";
 let ALL=[],AIR={},ready=false,K=kenCore([],{});
 
 async function api(fn,...args){
