@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>共通入浴券アプリ</title>
+<meta name="claude:search" content="銭湯の共通入浴券の枚数を、毎日のレジ締め・昼の確認・社員の確認・定休日の作業ごとに記録するアプリです。入れた数がつじつまに合わないと「もう一度数えてください」と出し、記録を直したときは前の数も残します。在庫管理表・棚卸し記録の一種です。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f1e3;--ink:#2a1a17;--en:#7a1f2b;--enbg:#7a1f2b;--gold:#c9a227;--line:#d9cbb2;--card:#fffaf0;--soft:#efe6d2;--ng:#b3261e;--ok:#2f6b3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans JP",sans-serif;overflow-x:clip}
+header{background:var(--enbg);color:#fff7ea;padding:18px 16px}
+header .in{max-width:900px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+header h1{margin:0;font-size:30px;line-height:1.1}
+header a{color:#fff7ea}
+#today{font-weight:700}
+nav{background:#ead9bd;border-bottom:3px solid var(--gold)}
+nav .in{max-width:900px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 12px}
+nav a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 16px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700;background:var(--card);border:1px solid var(--line)}
+nav a[aria-current=page]{background:var(--enbg);color:#fff7ea;border-color:var(--enbg)}
+main{max-width:900px;margin:0 auto;padding:16px 16px 60px}
+section.v{display:none}section.v.on{display:block}
+h2{font-size:24px;margin:8px 0 4px;color:var(--en)}
+.lead{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.task{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink)}
+.task b{font-size:19px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:14px;font-weight:700;background:var(--soft)}
+.pill.ok{color:var(--ok)}.pill.ng{color:var(--ng)}.pill.wait{opacity:.85}
+label.f{display:block;margin:14px 0 4px;font-weight:700}
+label.f small{font-weight:400;opacity:.8;display:block}
+.row{display:flex;gap:8px;align-items:center}
+input,select,textarea{font:inherit;font-size:20px;min-height:52px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+input[type=number]{max-width:180px}
+textarea{min-height:110px;font-size:17px}
+.unit{font-weight:700}
+.num{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--enbg);color:#fff7ea;align-items:center;justify-content:center;font-size:16px;margin-right:6px;flex:none}
+button{font:inherit;font-weight:700;min-height:52px;padding:0 24px;border-radius:12px;border:0;background:var(--enbg);color:#fff7ea;cursor:pointer;font-size:18px}
+button.sub{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.warn{border:3px solid var(--ng);background:#fdecea;border-radius:14px;padding:14px 16px;margin-top:16px}
+.warn h3{margin:0 0 6px;color:var(--ng);font-size:22px}
+.done{border:3px solid var(--ok);border-radius:14px;padding:14px 16px;margin-top:16px;font-weight:700}
+.ref{background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:start;vertical-align:top}
+th{font-size:14px}
+.scroll{overflow-x:auto}
+.old{opacity:.6;text-decoration:line-through}
+.msg{min-height:1.6em;font-weight:700}
+.ng{color:var(--ng)}.ok{color:var(--ok)}
+small.note{display:block;opacity:.8;margin-top:6px}
+#load{padding:12px 16px;background:var(--soft);border-radius:10px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="in"><h1>共通入浴券アプリ</h1><span><span id="today"></span>　<button type="button" class="sub" id="reload">読みこみなおす</button></span></div></header>
+<nav><div class="in" id="nav">
+<a href="#home">きょう</a>
+<a href="#shime">② 締め</a>
+<a href="#hiru">③ 昼の確認</a>
+<a href="#shain">④ 社員の確認</a>
+<a href="#hojyu">⑤ 社長在庫から足す</a>
+<a href="#teikyu">定休日</a>
+<a href="#fix">記録を直す</a>
+<a href="#log">記録を見る</a>
+</div></nav>
+<main>
+<div id="load">記録を読みこんでいます…</div><div class="card" id="pinbox" hidden><b>PIN を入れてください</b><p>業務記録（チェック表）・お客様の声と同じ PIN です。この iPad は次から覚えます。</p><input id="pinIn" type="password" inputmode="numeric" autocomplete="off"><div class="acts"><button type="button" id="pinOk">これでOK</button></div><div class="msg ng" id="pinmsg"></div></div>
+
+<section class="v" id="v-home">
+<h2>きょうの作業</h2>
+<p class="lead">終わった作業には「済み」が出ます。押すと、その画面に移ります。</p>
+<div id="alerts"></div><div class="grid" id="tasks"></div>
+<div class="card"><b>いまの数</b><div id="nowbox"></div></div>
+
+</section>
+
+<section class="v" id="v-shime">
+<h2>② レジ締め：券の枚数を記録する</h2>
+<p class="lead">朝シフトのスタッフが入れます。上から順番に数えて入れてください。</p>
+<form class="card" id="f-shime"></form>
+</section>
+
+<section class="v" id="v-hiru">
+<h2>③ 昼の確認：小口在庫を確かめる</h2>
+<p class="lead">昼シフトのスタッフが、シフトの始めに確かめます。</p>
+<form class="card" id="f-hiru"></form>
+</section>
+
+<section class="v" id="v-shain">
+<h2>④ 社員の確認：裏金庫の補充用を確かめる</h2>
+<p class="lead">社員が、裏金庫の補充用をもう一度数えます。</p>
+<form class="card" id="f-shain"></form>
+<h2>原因のメモ</h2>
+<p class="lead">「合いません」の知らせが来た日は、調べてわかったことを書いてください。</p>
+<form class="card" id="f-note"></form>
+</section>
+
+<section class="v" id="v-hojyu">
+<h2>⑤ 補充用が足りないとき：社長在庫から足す</h2>
+<p class="lead">社員が、社長と相談して足したあとに入れます。補充用は40部までです。</p>
+<form class="card" id="f-hojyu"></form>
+<h2>社長在庫がほかで動いたとき</h2>
+<p class="lead">券を買い足した・組合への精算で出したなど、定休日と⑤のほかで社長在庫が動いたときに、社長か社員が、動いたあとの数を入れます。</p>
+<form class="card" id="f-boss"></form>
+</section>
+
+<section class="v" id="v-teikyu">
+<h2>定休日：1週間分を記録する</h2>
+<p class="lead">お金担当が入れます。作業をしながら、上から順番に入れてください。この入力をした日が、次の1週間の始まりになります。</p>
+<form class="card" id="f-teikyu"></form>
+<h2>定休日の確認</h2>
+<p class="lead">社長か、お金担当以外の社員が、もう一度数えて押します。</p>
+<form class="card" id="f-tcheck"></form>
+</section>
+
+<section class="v" id="v-fix">
+<h2>記録を直す</h2>
+<p class="lead">入れた数をまちがえたときに使います。前の数は消えずに残り、だれが・いつ・何を直したかも残ります。</p>
+<div class="card">
+<label class="f" for="fixday">直したい日</label>
+<input type="date" id="fixday">
+<label class="f" for="fixkind">直したい記録</label>
+<select id="fixkind"></select>
+<div id="fixmsg" class="msg"></div>
+</div>
+<form class="card" id="f-fix" hidden></form>
+</section>
+
+<section class="v" id="v-log">
+<h2>記録を見る</h2>
+<p class="lead">新しい日が上です。「直す前」は、直す前に入っていた数です。</p>
+<div class="card scroll"><table class="stack" id="daytable"></table></div>
+<h2>入力の記録（すべて）</h2>
+<div class="card scroll"><table class="stack" id="alltable"></table></div>
+</section>
+</main>
+<datalist id="names"></datalist>
+
+<script>
+/* 共通入浴券 — 判断のきまり（ページと Apps Script の両方で同じものを使う） */
+var KEN_KIND = {shime:"② 締め",hiru:"③ 昼の確認",shain:"④ 社員の確認",note:"原因のメモ",hojyu:"⑤ 社長在庫から足す",boss:"社長在庫がほかで動いた",teikyu:"定休日",tcheck:"定休日の確認"};
+var KEN_FIELDS = {
+ shime:[["case","ケースの枚数","枚","番台下のケースに入っている券"],["koguchi","小口在庫の部数","部","足す前の数"],["added","小口在庫に足した部数","部","裏金庫の補充用から足して、10部（100枚）にする"],["hojyuAfter","足したあとの、裏金庫の補充用の部数","部","1部（10枚）の輪ゴムの束を数える"]],
+ hojyu:[["add","社長在庫から補充用に足した部数","部",""],["bossAfter","足したあとの社長在庫の部数","部",""]],
+ boss:[["bossAfter","動いたあとの社長在庫の部数","部","数え直した数を入れる"]],
+ teikyu:[["case","ケースの枚数","枚","前の日の締めのあとに受け取った券"],["bag","まとめ袋の枚数","枚","1週間分の売上袋の券と、ケースの券を、まとめ袋に移したあと"],["koguchiAdd","小口在庫に足した部数","部","小口在庫を10部（100枚）にする。足りない分は、まとめ袋から足す"],["back","補充用に戻した部数（まとめ袋から）","部","まとめ袋の券で、補充用を40部（400枚）に戻す"],["fromBoss","社長在庫から補充用に足した部数","部","まとめ袋で足りなかったときだけ。なければ0"],["toBoss","社長在庫に入れた部数","部","残ったまとめ袋の券"],["bossAfter","入れたあとの社長在庫の部数","部",""]]
+};
+function kenAddDays(s,n){var p=s.split("-").map(Number);var d=new Date(Date.UTC(p[0],p[1]-1,p[2]+n));return d.getUTCFullYear()+"-"+("0"+(d.getUTCMonth()+1)).slice(-2)+"-"+("0"+d.getUTCDate()).slice(-2)}
+
+function kenCore(ALL, AIR){
+ var effMap=null, effArr=null;
+ function eff(){if(effMap)return effMap;var m={};ALL.forEach(function(e){if(e.kind==="note")return;var k=e.day+"|"+e.kind;if(!m[k]||m[k].at<e.at)m[k]=e});effMap=m;return m}
+ function effList(){if(effArr)return effArr;effArr=Object.keys(eff()).map(function(k){return effMap[k]}).sort(function(a,b){return a.day<b.day?-1:a.day>b.day?1:a.at-b.at});return effArr}
+ function get(day,kind){return eff()[day+"|"+kind]||null}
+ function prevOf(field,day,kind,at){var v=null,L=effList();for(var i=0;i<L.length;i++){var e=L[i];if(e.day===day&&e.kind===kind)continue;if(e.day>day)break;if(e.day===day&&at&&e.at>at)continue;var x=e.v&&e.v[field];if(typeof x==="number")v=x}return v}
+ function prevHojyu(day,kind,at){return prevOf("hojyuAfter",day,kind,at)}
+ function prevBoss(day,kind,at){return prevOf("bossAfter",day,kind,at)}
+ function lastTeikyu(day){var t=null;effList().forEach(function(e){if(e.kind==="teikyu"&&e.day<=day)t=e.day});return t}
+ function check(kind,v,day,at){
+  var w=[],prev=prevHojyu(day,kind,at),pb=prevBoss(day,kind,at);
+  if(kind==="shime"){
+   if(v.koguchi+v.added!==10)w.push("小口在庫が、足したあと10部になりません（"+v.koguchi+"部＋"+v.added+"部＝"+(v.koguchi+v.added)+"部）。");
+   if(v.koguchi>10)w.push("小口在庫は10部より多くならないはずです。");
+   if(prev!=null&&v.hojyuAfter!==prev-v.added)w.push("補充用は、前の数（"+prev+"部）−足した部数（"+v.added+"部）＝"+(prev-v.added)+"部になるはずです。");
+   if(v.hojyuAfter>40)w.push("補充用は40部より多くならないはずです。");
+  }
+  if(kind==="hojyu"){
+   if(prev!=null&&prev+v.add>40)w.push("足すと補充用が"+(prev+v.add)+"部になり、40部をこえます。");
+   if(pb!=null&&v.bossAfter!==pb-v.add)w.push("社長在庫は、前の数（"+pb+"部）−足した部数（"+v.add+"部）＝"+(pb-v.add)+"部になるはずです。");
+  }
+  if(kind==="teikyu"){
+   if(v.hojyuAfter!==40)w.push("補充用が40部になりません（前の数"+(prev==null?"不明":prev+"部")+"＋まとめ袋から"+v.back+"部＋社長在庫から"+v.fromBoss+"部）。");
+   if(pb!=null&&v.bossAfter!==pb+v.toBoss-v.fromBoss)w.push("社長在庫は、前の数（"+pb+"部）＋入れた部数（"+v.toBoss+"部）−補充用に足した部数（"+v.fromBoss+"部）＝"+(pb+v.toBoss-v.fromBoss)+"部になるはずです。");
+   var use=(v.koguchiAdd+v.back+v.toBoss)*10;
+   if(v.bag!==use)w.push("まとめ袋の枚数（"+v.bag+"枚）と、使った券（小口"+v.koguchiAdd+"部＋補充用"+v.back+"部＋社長在庫"+v.toBoss+"部＝"+use+"枚）が合いません。");
+  }
+  return w;
+ }
+ /* items: [レベル, 文, キー]。レベル ok / ng / wait */
+ function judgeDay(day){
+  var it=[],s=get(day,"shime"),h=get(day,"hiru"),c=get(day,"shain"),t=get(day,"teikyu"),tc=get(day,"tcheck");
+  if(s){var w=check("shime",s.v,day,s.at);it.push(w.length?["ng","締め：数のつじつまが合わない（"+w.join(" ")+"）","shime"]:["ok","締め：入力済み","shime"]);if(s.recount)it.push(["ng","締め：数え直しても合わない数で記録された","recount"])}
+  if(h)it.push(h.v.ok?["ok","昼：確認済み","hiru"]:["ng","昼：小口在庫が"+h.v.count+"部だった","hiru"]);
+  if(c)it.push(c.v.ok?["ok","社員：確認済み","shain"]:["ng","社員：補充用が"+c.v.count+"部（締めでは"+(s?s.v.hojyuAfter:"?")+"部）","shain"]);
+  ["hojyu","boss"].forEach(function(k){var e=get(day,k);if(e){var w=check(k,e.v,day,e.at);if(w.length)it.push(["ng",KEN_KIND[k]+"：数のつじつまが合わない（"+w.join(" ")+"）",k])}});
+  if(t){var w2=check("teikyu",t.v,day,t.at);it.push(w2.length?["ng","定休日：数のつじつまが合わない（"+w2.join(" ")+"）","teikyu"]:["ok","定休日：入力済み","teikyu"]);it.push(tc?["ok","定休日：確認済み","tcheck"]:["wait","定休日：確認まだ","tcheck"])}
+  var aday=kenAddDays(day,-1);
+  if(s){
+   var a=AIR[aday];
+   if(a){
+    if(typeof a.uketori==="number"){if(s.v.case>a.uketori)it.push(["ng","受取：ケース"+s.v.case+"枚が、Airレジの受取"+a.uketori+"枚より多い（受取の押し忘れ）","uke"]);else if(s.v.case<a.uketori)it.push(["ng","受取：ケース"+s.v.case+"枚が、Airレジの受取"+a.uketori+"枚より少ない","uke"]);else it.push(["ok","受取：Airレジと同じ","uke"])}
+    var T=lastTeikyu(aday);
+    if(T){var sum=0,miss=false;for(var d=T;d<=aday;d=kenAddDays(d,1)){var x=AIR[d];if(!x||typeof x.watasu!=="number"){miss=true;break}sum+=x.watasu}
+     if(!miss){var boss=0;effList().forEach(function(e){if(e.kind==="hojyu"&&e.day>T&&e.day<=day)boss+=e.v.add});
+      var total=sum-boss+(s.v.koguchi+s.v.added)+s.v.hojyuAfter;
+      it.push(total===50?["ok","50部：合っている","fifty"]:["ng","50部："+total+"部（"+(total>50?"+":"")+(total-50)+"部ずれ）","fifty"])}}
+   }else it.push(["wait","Airレジの数：まだ届いていない","air"]);
+  }
+  if(t){var T0=lastTeikyu(kenAddDays(day,-1));if(T0){var sm=0,ms=false;for(var d2=T0;d2<day;d2=kenAddDays(d2,1)){var y=AIR[d2];if(!y||typeof y.uketori!=="number"){ms=true;break}sm+=y.uketori}
+   if(!ms)it.push(sm===t.v.bag?["ok","まとめ袋：Airレジの受取と同じ","bag"]:["ng","まとめ袋："+t.v.bag+"枚／Airレジの受取"+sm+"枚","bag"])}
+   var ay=AIR[aday];if(ay&&typeof ay.uketori==="number"&&t.v.case!==ay.uketori)it.push(["ng","定休日のケース"+t.v.case+"枚が、前の日のAirレジの受取"+ay.uketori+"枚とちがう","tuke"])}
+  return it;
+ }
+ return {eff:eff,effList:effList,get:get,prevHojyu:prevHojyu,prevBoss:prevBoss,lastTeikyu:lastTeikyu,check:check,judgeDay:judgeDay};
+}
+
+(function(){
+"use strict";
+/* 共通入浴券用の Apps Script（gas/ken.gs をデプロイした URL） */
+const KEN_API = "https://script.google.com/macros/s/AKfycbx4P_hibykRiFwvb_ho8l2pSJiQBRZRNlov77zZTxJLEXp4g-xGtKUFdDTpNro5_qWfUQ/exec", KEN_KEY = "pIY65MRLBfWjo3dtYhKlmshDAPbGMS6S";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const p2=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date(Date.now()+9*3600e3);return d.getUTCFullYear()+"-"+p2(d.getUTCMonth()+1)+"-"+p2(d.getUTCDate())};
+const addDays=kenAddDays;
+const WD="日月火水木金土";
+const jd=s=>{const p=s.split("-").map(Number);const d=new Date(Date.UTC(p[0],p[1]-1,p[2]));return (p[1])+"/"+p[2]+"（"+WD[d.getUTCDay()]+"）"};
+const stamp=t=>{const d=new Date(t+9*3600e3);return (d.getUTCMonth()+1)+"/"+d.getUTCDate()+" "+p2(d.getUTCHours())+":"+p2(d.getUTCMinutes())};
+const KIND=KEN_KIND,FIELDS=KEN_FIELDS;
+
+/* 業務記録・お客様の声と同じ端末の記憶（tny_ で始まる） */
+function lsGet(k){try{return localStorage.getItem("tny_"+k)}catch(e){return null}}
+function lsSet(k,v){try{if(v==null)localStorage.removeItem("tny_"+k);else localStorage.setItem("tny_"+k,v)}catch(e){}}
+let PIN=lsGet("kenPin")||lsGet("voicePin")||"";
+let ALL=[],AIR={},ready=false,K=kenCore([],{});
+
+async function api(fn,...args){
+ const r=await fetch(KEN_API,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,key:KEN_KEY,args:[PIN,...args]})});
+ if(!r.ok)throw new Error("HTTP "+r.status);
+ const j=await r.json();
+ if(!j.ok)throw new Error(j.error||"error");
+ return j.result;
+}
+function askPin(msg){$("pinbox").hidden=false;$("pinmsg").textContent=msg||"";$("load").hidden=true;$("pinIn").focus()}
+async function load(){
+ if(!PIN){askPin();return}
+ $("load").hidden=false;$("load").textContent="記録を読みこんでいます…";
+ try{const r=await api("list");ALL=r.entries||[];AIR=r.air||{};ready=true;$("load").hidden=true;$("pinbox").hidden=true;lsSet("kenPin",PIN);renderAll()}
+ catch(e){if(e.message==="PIN"||e.message==="LOCK"){PIN="";lsSet("kenPin",null);askPin(e.message==="LOCK"?"PIN のまちがいが続いたので、30分止めています。少し待ってから入れてください":"PIN が違います")}
+  else $("load").innerHTML='<b class="ng">記録を読めませんでした。</b>電波を確かめて「読みこみなおす」を押してください。'}
+}
+$("pinOk").onclick=()=>{PIN=$("pinIn").value.trim();if(PIN)load()};
+$("pinIn").addEventListener("keydown",e=>{if(e.key==="Enter")$("pinOk").click()});
+$("reload").onclick=()=>load();
+
+const names=()=>{const s=new Set();for(const e of ALL)if(e.name)s.add(e.name);return [...s].sort()};
+const remember=n=>lsSet("staff",n);
+const lastName=()=>lsGet("staff")||"";
+
+async function save(doc){
+ const e=await api("add",doc);
+ ALL.push(e);remember(doc.name);renderAll();
+ return e;
+}
+
+function nameField(id){return '<label class="f" for="'+id+'">名前<small>はじめての人は打ちこみます。2回目からは候補から選べます。</small></label><input id="'+id+'" list="names" autocomplete="off" required>'}
+function numFields(kind,pre,px){px=px||kind;return FIELDS[kind].map((f,i)=>'<label class="f" for="'+px+'-'+f[0]+'"><span class="row"><span class="num">'+(i+1)+'</span>'+f[1]+'</span>'+(f[3]?'<small>'+f[3]+'</small>':'')+'</label><div class="row"><input type="number" inputmode="numeric" min="0" step="1" id="'+px+'-'+f[0]+'" required value="'+(pre&&pre[f[0]]!=null?esc(pre[f[0]]):"")+'"><span class="unit">'+f[2]+'</span></div>').join("")}
+function readNums(kind,form,px){px=px||kind;const v={};for(const f of FIELDS[kind]){const x=form.querySelector('#'+px+'-'+f[0]).value;if(x===""||isNaN(Number(x)))return null;v[f[0]]=Number(x)}return v}
+const errMsg=e=>e.message==="LOCK"?"PIN のまちがいが続いたので、30分止めています。少し待ってからやり直してください":e.message==="PIN"?"PIN が違います。上の「読みこみなおす」から入れ直してください":(e.message||String(e));
+
+function guarded(form,kind,build){
+ form.onsubmit=async ev=>{
+  ev.preventDefault();
+  const out=form.querySelector(".out");
+  if(!ready){out.innerHTML='<p class="msg ng">記録をまだ読みこめていません。</p>';return}
+  const d=build();if(!d){out.innerHTML='<p class="msg ng">入っていない数があります。</p>';return}
+  const w=d.v?K.check(kind,d.v,d.day,null):[];
+  if(w.length&&!form.dataset.again){
+   form.dataset.again="1";
+   out.innerHTML='<div class="warn"><h3>もう一度数えてください</h3><ul>'+w.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><p>数え直して、ちがっていたら上の数を直してから、もう一度「記録する」を押してください。<br>数え直しても同じ数なら、そのまま「記録する」を押してください（社員に知らせが出ます）。</p></div>';
+   return;
+  }
+  form.dataset.again="";
+  if(w.length)d.recount=true;
+  const btn=form.querySelector("button");btn.disabled=true;
+  try{out.innerHTML='<p class="msg">記録しています…</p>';await save(d);out.innerHTML='<div class="done">記録しました（'+esc(jd(d.day))+'・'+esc(d.name)+'）。</div>'}
+  catch(e){out.innerHTML='<p class="msg ng">記録できませんでした：'+esc(errMsg(e))+'</p>'}
+  btn.disabled=false;
+ };
+ form.addEventListener("input",()=>{form.dataset.again=""});
+}
+function simpleForm(id,kind,extra,build){
+ const f=$(id);
+ f.innerHTML='<div class="ref" id="'+kind+'-ref"></div>'+numFields(kind)+(extra||"")+nameField(kind+"-name")+'<div class="acts"><button>記録する</button></div><div class="out"></div>';
+ f.querySelector("#"+kind+"-name").value=lastName();
+ guarded(f,kind,()=>{const v=readNums(kind,f);const n=f.querySelector("#"+kind+"-name").value.trim();if(!v||!n)return null;return build(v,n,f)});
+}
+function buildForms(){
+ simpleForm("f-shime","shime","",(v,n)=>({kind:"shime",day:today(),name:n,v}));
+ simpleForm("f-hojyu","hojyu","",(v,n)=>{const p=K.prevHojyu(today(),"hojyu",null);v.hojyuAfter=(p==null?0:p)+v.add;return {kind:"hojyu",day:today(),name:n,v}});
+ simpleForm("f-boss","boss",'<label class="f" for="boss-why">何があったか<small>例：神田で50部買い足した、組合への精算で出した</small></label><input id="boss-why" autocomplete="off">',
+  (v,n,f)=>{const r=f.querySelector("#boss-why").value.trim();if(!r)return null;v.reason=r;return {kind:"boss",day:today(),name:n,v}});
+ simpleForm("f-teikyu","teikyu","",(v,n)=>{const p=K.prevHojyu(today(),"teikyu",null);v.hojyuAfter=(p==null?40-v.back-v.fromBoss:p)+v.back+v.fromBoss;if(p==null)v.firstTime=true;return {kind:"teikyu",day:today(),name:n,v}});
+ buildCheck("f-hiru","hiru","確かめました（10部ありました）");
+ buildCheck("f-shain","shain","確かめました（同じ数でした）");
+ const t=$("f-tcheck");
+ t.innerHTML=nameField("tcheck-name")+'<div class="acts"><button>確かめました</button></div><div class="out"></div>';
+ t.querySelector("#tcheck-name").value=lastName();
+ t.onsubmit=async ev=>{ev.preventDefault();const out=t.querySelector(".out");const n=t.querySelector("#tcheck-name").value.trim();if(!n){out.innerHTML='<p class="msg ng">名前を入れてください。</p>';return}
+  if(!K.get(today(),"teikyu")){out.innerHTML='<p class="msg ng">きょうの定休日の記録がまだありません。</p>';return}
+  try{await save({kind:"tcheck",day:today(),name:n,v:{ok:true}});out.innerHTML='<div class="done">記録しました（'+esc(n)+'）。</div>'}catch(e){out.innerHTML='<p class="msg ng">記録できませんでした：'+esc(errMsg(e))+'</p>'}};
+ const f=$("f-note");
+ f.innerHTML='<label class="f" for="note-day">どの日のずれか</label><input type="date" id="note-day"><label class="f" for="note-t">わかったこと</label><textarea id="note-t"></textarea>'+nameField("note-name")+'<div class="acts"><button>記録する</button></div><div class="out"></div>';
+ f.querySelector("#note-day").value=today();f.querySelector("#note-name").value=lastName();
+ f.onsubmit=async ev=>{ev.preventDefault();const out=f.querySelector(".out");const day=f.querySelector("#note-day").value,tx=f.querySelector("#note-t").value.trim(),n=f.querySelector("#note-name").value.trim();
+  if(!day||!tx||!n){out.innerHTML='<p class="msg ng">日・わかったこと・名前を入れてください。</p>';return}
+  try{await save({kind:"note",day,name:n,v:{text:tx}});f.querySelector("#note-t").value="";out.innerHTML='<div class="done">記録しました。</div>'}catch(e){out.innerHTML='<p class="msg ng">記録できませんでした：'+esc(errMsg(e))+'</p>'}};
+}
+function buildCheck(id,kind,label){
+ const f=$(id);
+ f.innerHTML='<div class="ref" id="'+kind+'-ref"></div>'+nameField(id+"-name")+
+ '<div class="acts"><button type="button" data-ok="1">'+label+'</button></div>'+
+ '<label class="f" for="'+id+'-n">数が合わなかったときは、数えた数を入れる</label><div class="row"><input type="number" inputmode="numeric" min="0" step="1" id="'+id+'-n"><span class="unit">部</span></div>'+
+ '<div class="acts"><button class="sub">この数を記録する</button></div><div class="out"></div>';
+ f.querySelector("#"+id+"-name").value=lastName();
+ const out=f.querySelector(".out");
+ const send=async ok=>{
+  const n=f.querySelector("#"+id+"-name").value.trim();
+  if(!n){out.innerHTML='<p class="msg ng">名前を入れてください。</p>';return}
+  const d={kind,day:today(),name:n,v:{ok}};
+  if(!ok){const x=f.querySelector("#"+id+"-n").value;if(x===""){out.innerHTML='<p class="msg ng">数えた数を入れてください。</p>';return}d.v.count=Number(x);if(kind==="shain")d.v.hojyuAfter=d.v.count}
+  try{await save(d);out.innerHTML='<div class="done">記録しました（'+esc(n)+'）。'+(ok?'':'数が合わなかったことも記録しました。')+'</div>'}catch(e){out.innerHTML='<p class="msg ng">記録できませんでした：'+esc(errMsg(e))+'</p>'}
+ };
+ f.querySelector("[data-ok]").onclick=()=>send(true);
+ f.onsubmit=ev=>{ev.preventDefault();send(false)};
+}
+
+/* 記録を直す */
+function fixOptions(){
+ const day=$("fixday").value,sel=$("fixkind");
+ const ks=Object.keys(KIND).filter(k=>k!=="note"&&K.get(day,k));
+ sel.innerHTML=ks.length?ks.map(k=>'<option value="'+k+'">'+esc(KIND[k])+'</option>').join(""):'<option value="">この日の記録はありません</option>';
+ showFix();
+}
+function showFix(done){
+ const day=$("fixday").value,kind=$("fixkind").value,f=$("f-fix");
+ const cur=kind&&K.get(day,kind);
+ if(!cur){f.hidden=true;$("fixmsg").textContent="";return}
+ f.hidden=false;
+ $("fixmsg").textContent=done?"直しました。前の数も記録に残っています。":"いまの記録："+stamp(cur.at)+" "+cur.name+" が入れた数";
+ let body;
+ if(FIELDS[kind])body=numFields(kind,cur.v,"fx");
+ else if(kind==="tcheck"){f.innerHTML='<p>この記録は「確かめました」だけです。直すことはありません。</p>';return}
+ else body='<label class="f" for="fix-count">数えた数（合っていたときは空のまま）</label><div class="row"><input type="number" inputmode="numeric" min="0" step="1" id="fix-count" value="'+(cur.v.count!=null?esc(cur.v.count):"")+'"><span class="unit">部</span></div>';
+ f.innerHTML=body+'<label class="f" for="fix-why">直す理由</label><input id="fix-why" autocomplete="off">'+nameField("fix-name")+'<div class="acts"><button>直して記録する</button></div><div class="out"></div>';
+ f.querySelector("#fix-name").value=lastName();
+ f.onsubmit=async ev=>{ev.preventDefault();const out=f.querySelector(".out");
+  const n=f.querySelector("#fix-name").value.trim();if(!n){out.innerHTML='<p class="msg ng">名前を入れてください。</p>';return}
+  let v;
+  if(FIELDS[kind]){v=readNums(kind,f,"fx");if(!v){out.innerHTML='<p class="msg ng">入っていない数があります。</p>';return}
+   if(cur.v.reason)v.reason=cur.v.reason;
+   if(kind==="hojyu"||kind==="teikyu"){const p=K.prevHojyu(day,kind,cur.at);v.hojyuAfter=(p==null?(kind==="teikyu"?40-v.back-v.fromBoss:0):p)+(kind==="hojyu"?v.add:v.back+v.fromBoss)}}
+  else{const x=f.querySelector("#fix-count").value;v=x===""?{ok:true}:{ok:false,count:Number(x)};if(kind==="shain"&&!v.ok)v.hojyuAfter=v.count}
+  try{await save({kind,day,name:n,v,fix:true,prevId:cur.id||"",prev:cur.v,prevName:cur.name,why:f.querySelector("#fix-why").value.trim()});showFix(true)}
+  catch(e){out.innerHTML='<p class="msg ng">記録できませんでした：'+esc(errMsg(e))+'</p>'}};
+}
+
+/* 表示 */
+const pill=i=>'<span class="pill '+i[0]+'">'+esc(i[1])+'</span>';
+function vtext(e){
+ const v=e.v||{};
+ if(FIELDS[e.kind])return FIELDS[e.kind].map(f=>f[1].replace(/（.*）/,"")+" "+v[f[0]]+f[2]).join("、")+(v.reason?"（"+v.reason+"）":"");
+ if(e.kind==="note")return v.text||"";
+ if(v.ok)return "確かめました";
+ return "数えた数 "+v.count+"部";
+}
+function renderHome(){
+ const d=today(),T=K.lastTeikyu(d);
+ const tasks=[["shime","② レジ締め","朝シフトのスタッフ"],["hiru","③ 昼の確認","昼シフトのスタッフ"],["shain","④ 社員の確認","社員"],["teikyu","定休日","お金担当（定休日だけ）"]];
+ $("tasks").innerHTML=tasks.map(t=>{const e=K.get(d,t[0]);return '<a class="card task" href="#'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span>'+(e?pill(["ok","済み "+stamp(e.at)+" "+e.name]):pill(["wait","まだ"]))+'</a>'}).join("");
+ const ph=K.prevHojyu(addDays(d,1),"_",null),pb=K.prevBoss(addDays(d,1),"_",null);
+ const bad=[];for(let i=7;i>=0;i--){const dd=addDays(d,-i);K.judgeDay(dd).forEach(x=>{if(x[0]==="ng")bad.push(jd(dd)+"　"+x[1])})}
+ $("alerts").innerHTML=bad.length?'<div class="warn"><h3>合わないところがあります（この1週間）</h3><ul>'+bad.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><p>社員は原因を調べて、「④ 社員の確認」の下の「原因のメモ」に書いてください。</p></div>':"";
+ const j=K.judgeDay(d);
+ $("nowbox").innerHTML='<p>この1週間の始まり（前の定休日）：<b>'+(T?esc(jd(T)):"まだ記録がありません")+'</b></p><p>裏金庫の補充用：<b>'+(ph==null?"まだ記録がありません":ph+"部")+'</b>　社長在庫：<b>'+(pb==null?"まだ記録がありません":pb+"部")+'</b></p><p>'+(j.length?j.map(pill).join(" "):"きょうの記録はまだありません。")+'</p>';
+}
+function renderRefs(){
+ const d=today(),bs=b=>b==null?"記録なし":b+"部",s=K.get(d,"shime");
+ $("shime-ref").innerHTML=(s?'<b>きょうはもう記録があります（'+esc(stamp(s.at))+' '+esc(s.name)+'）。</b>まちがいを直すときは「記録を直す」を使ってください。<br>':'')+'前の補充用の数：<b>'+bs(K.prevHojyu(d,"shime",null))+'</b>';
+ $("hiru-ref").innerHTML='小口在庫が10部（100枚）あれば「確かめました」を押します。';
+ $("shain-ref").innerHTML=s?'朝シフトが入れた補充用の数：<b>'+esc(s.v.hojyuAfter)+'部</b>（'+esc(stamp(s.at))+' '+esc(s.name)+'）':'<b>きょうの締めの記録がまだありません。</b>';
+ $("hojyu-ref").innerHTML='いまの補充用の数：<b>'+bs(K.prevHojyu(d,"hojyu",null))+'</b>　いまの社長在庫：<b>'+bs(K.prevBoss(d,"hojyu",null))+'</b>';
+ $("boss-ref").innerHTML='アプリの記録での社長在庫：<b>'+bs(K.prevBoss(d,"boss",null))+'</b>';
+ const T=K.lastTeikyu(addDays(d,-1));
+ $("teikyu-ref").innerHTML='前の定休日：<b>'+(T?esc(jd(T)):"記録なし（はじめての定休日）")+'</b>　いまの補充用：<b>'+bs(K.prevHojyu(d,"teikyu",null))+'</b>　いまの社長在庫：<b>'+bs(K.prevBoss(d,"teikyu",null))+'</b>';
+ $("names").innerHTML=names().map(n=>'<option value="'+esc(n)+'">').join("");
+}
+function renderLog(){
+ const days=[...new Set(ALL.filter(e=>e.kind!=="note").map(e=>e.day))].sort().reverse().slice(0,60);
+ $("daytable").innerHTML='<thead><tr><th>日</th><th>締め</th><th>判断</th><th>メモ</th></tr></thead><tbody>'+days.map(d=>{const s=K.get(d,"shime");const notes=ALL.filter(e=>e.kind==="note"&&e.day===d).map(e=>esc(e.name)+"："+esc(e.v.text)).join("<br>");
+  return '<tr><td>'+esc(jd(d))+'</td><td>'+(s?esc(vtext(s)):"")+'</td><td>'+K.judgeDay(d).map(pill).join(" ")+'</td><td>'+notes+'</td></tr>'}).join("")+'</tbody>';
+ const E=K.eff();
+ const all=ALL.slice().sort((a,b)=>b.at-a.at).slice(0,300);
+ $("alltable").innerHTML='<thead><tr><th>入れた時</th><th>どの日</th><th>記録</th><th>名前</th><th>数</th></tr></thead><tbody>'+all.map(e=>{const live=e.kind==="note"||E[e.day+"|"+e.kind]===e;
+  return '<tr'+(live?'':' class="old"')+'><td>'+esc(stamp(e.at))+'</td><td>'+esc(jd(e.day))+'</td><td>'+esc(KIND[e.kind]||e.kind)+(e.fix?'（直した）':'')+(live?'':'（直す前）')+'</td><td>'+esc(e.name)+'</td><td>'+esc(vtext(e))+(e.fix?'<br><small>前：'+esc(e.prevName||"")+'「'+esc(vtext({kind:e.kind,v:e.prev||{}}))+'」'+(e.why?' 理由：'+esc(e.why):'')+'</small>':'')+(e.recount?'<br><small class="ng">数え直しても合わない数で記録</small>':'')+'</td></tr>'}).join("")+'</tbody>';
+}
+function renderAll(){if(!ready)return;K=kenCore(ALL,AIR);renderHome();renderRefs();renderLog();if(location.hash==="#fix")fixOptions()}
+
+const VIEWS=["home","shime","hiru","shain","hojyu","teikyu","fix","log"];
+function route(){
+ const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"home";
+ for(const x of VIEWS)$("v-"+x).classList.toggle("on",x===v);
+ for(const a of document.querySelectorAll("#nav a")){if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}
+ if(v==="fix")fixOptions();
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+$("today").textContent="きょう "+jd(today());
+buildForms();
+$("fixday").value=today();$("fixday").addEventListener("change",fixOptions);$("fixkind").addEventListener("change",()=>showFix());
+route();
+load();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&ready)load()});
+})();
+</script>
+</body>
+</html>
