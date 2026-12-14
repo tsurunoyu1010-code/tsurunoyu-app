@@ -218,6 +218,7 @@ function kenCore(ALL, AIR){
 /* 共通入浴券用の Apps Script（gas/ken.gs をデプロイした URL） */
 const KEN_API = "https://script.google.com/macros/s/AKfycbx4P_hibykRiFwvb_ho8l2pSJiQBRZRNlov77zZTxJLEXp4g-xGtKUFdDTpNro5_qWfUQ/exec", KEN_KEY = "pIY65MRLBfWjo3dtYhKlmshDAPbGMS6S";
 const $=id=>document.getElementById(id);
+document.head.insertAdjacentHTML("beforeend","<style>.when{display:inline-block;font-size:.85em;color:#7a1e2c;font-weight:600}.task .when{display:block;margin:.2em 0}</style>");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const p2=n=>String(n).padStart(2,"0");
 const today=()=>{const d=new Date(Date.now()+9*3600e3);return d.getUTCFullYear()+"-"+p2(d.getUTCMonth()+1)+"-"+p2(d.getUTCDate())};
@@ -375,8 +376,8 @@ function vtext(e){
 }
 function renderHome(){
  const d=today(),T=K.lastTeikyu(d);
- const tasks=[["shime","② レジ締め","朝シフトのスタッフ"],["hiru","③ 昼の確認","昼シフトのスタッフ"],["shain","④ 社員の確認","社員"],["teikyu","定休日","お金担当（定休日だけ）"]];
- $("tasks").innerHTML=tasks.map(t=>{const e=K.get(d,t[0]);return '<a class="card task" href="#'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span>'+(e?pill(["ok","済み "+stamp(e.at)+" "+e.name]):pill(["wait","まだ"]))+'</a>'}).join("");
+ const tasks=[["shime","② レジ締め","朝シフトのスタッフ","朝の営業のあと（10時ごろ）・12時まで"],["hiru","③ 昼の確認","昼シフトのスタッフ","シフトの始め・共通入浴券を売る前に"],["shain","④ 社員の確認","社員","② のあと・16時まで"],["teikyu","定休日","お金担当（定休日だけ）","定休日のうちに"]];
+ $("tasks").innerHTML=tasks.map(t=>{const e=K.get(d,t[0]);return '<a class="card task" href="#'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span><small class="when">'+t[3]+'</small>'+(e?pill(["ok","済み "+stamp(e.at)+" "+e.name]):pill(["wait","まだ"]))+'</a>'}).join("");
  const ph=K.prevHojyu(addDays(d,1),"_",null),pb=K.prevBoss(addDays(d,1),"_",null);
  const bad=[];for(let i=7;i>=0;i--){const dd=addDays(d,-i);K.judgeDay(dd).forEach(x=>{if(x[0]==="ng")bad.push(jd(dd)+"　"+x[1])})}
  $("alerts").innerHTML=bad.length?'<div class="warn"><h3>合わないところがあります（この1週間）</h3><ul>'+bad.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><p>社員は原因を調べて、「④ 社員の確認」の下の「原因のメモ」に書いてください。</p></div>':"";
@@ -385,13 +386,14 @@ function renderHome(){
 }
 function renderRefs(){
  const d=today(),bs=b=>b==null?"記録なし":b+"部",s=K.get(d,"shime");
- $("shime-ref").innerHTML=(s?'<b>きょうはもう記録があります（'+esc(stamp(s.at))+' '+esc(s.name)+'）。</b>まちがいを直すときは「記録を直す」を使ってください。<br>':'')+'前の補充用の数：<b>'+bs(K.prevHojyu(d,"shime",null))+'</b>';
- $("hiru-ref").innerHTML='小口在庫が10部（100枚）あれば「確かめました」を押します。';
- $("shain-ref").innerHTML=s?'朝シフトが入れた補充用の数：<b>'+esc(s.v.hojyuAfter)+'部</b>（'+esc(stamp(s.at))+' '+esc(s.name)+'）':'<b>きょうの締めの記録がまだありません。</b>';
- $("hojyu-ref").innerHTML='いまの補充用の数：<b>'+bs(K.prevHojyu(d,"hojyu",null))+'</b>　いまの社長在庫：<b>'+bs(K.prevBoss(d,"hojyu",null))+'</b>';
+ const need='<b class="ng">先に「② 締め」を入れてください。</b><br>';
+ $("shime-ref").innerHTML='<span class="when">いつ：朝の営業のあと（10時ごろ）・12時まで</span><br>'+(s?'<b>きょうはもう記録があります（'+esc(stamp(s.at))+' '+esc(s.name)+'）。</b>まちがいを直すときは「記録を直す」を使ってください。<br>':'')+'前の補充用の数：<b>'+bs(K.prevHojyu(d,"shime",null))+'</b>';
+ $("hiru-ref").innerHTML='<span class="when">いつ：昼シフトの始め。共通入浴券を売る前に、必ず数える</span><br>'+(s?"":need)+'小口在庫が10部（100枚）あれば「確かめました」を押します。';
+ $("shain-ref").innerHTML='<span class="when">いつ：② のあと・16時まで</span><br>'+(s?'朝シフトが入れた補充用の数：<b>'+esc(s.v.hojyuAfter)+'部</b>（'+esc(stamp(s.at))+' '+esc(s.name)+'）':need);
+ $("hojyu-ref").innerHTML='<span class="when">いつ：② で補充用が足りないとわかったとき（その日のうち）</span><br>'+(s?"":need)+'いまの補充用の数：<b>'+bs(K.prevHojyu(d,"hojyu",null))+'</b>　いまの社長在庫：<b>'+bs(K.prevBoss(d,"hojyu",null))+'</b>';
  $("boss-ref").innerHTML='アプリの記録での社長在庫：<b>'+bs(K.prevBoss(d,"boss",null))+'</b>';
  const T=K.lastTeikyu(addDays(d,-1));
- $("teikyu-ref").innerHTML='前の定休日：<b>'+(T?esc(jd(T)):"記録なし（はじめての定休日）")+'</b>　いまの補充用：<b>'+bs(K.prevHojyu(d,"teikyu",null))+'</b>　いまの社長在庫：<b>'+bs(K.prevBoss(d,"teikyu",null))+'</b>';
+ $("teikyu-ref").innerHTML='<span class="when">いつ：定休日のうち</span><br>'+(K.get(addDays(d,-1),"shime")||!ALL.some(e=>e.kind==="shime")?"":'<b class="ng">前の日の「② 締め」の記録がありません。先に確かめてください。</b><br>')+'前の定休日：<b>'+(T?esc(jd(T)):"記録なし（はじめての定休日）")+'</b>　いまの補充用：<b>'+bs(K.prevHojyu(d,"teikyu",null))+'</b>　いまの社長在庫：<b>'+bs(K.prevBoss(d,"teikyu",null))+'</b>';
  $("names").innerHTML=names().map(n=>'<option value="'+esc(n)+'">').join("");
 }
 function renderLog(){
