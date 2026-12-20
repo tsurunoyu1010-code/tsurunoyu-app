@@ -56,6 +56,12 @@ th{font-size:14px}
 small.note{display:block;opacity:.8;margin-top:6px}
 #load{padding:12px 16px;background:var(--soft);border-radius:10px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+nav button{flex:none;min-height:48px;padding:0 16px;border-radius:10px;font-size:17px;color:var(--ink);background:var(--card);border:1px solid var(--line)}
+nav button.on{background:var(--enbg);color:#fff7ea;border-color:var(--enbg)}
+#shainmenu{max-width:900px;margin:0 auto;padding:0 12px 10px;display:flex;flex-wrap:wrap;gap:8px}
+#shainmenu[hidden]{display:none}
+#shainmenu a{border:2px solid var(--en)}
+.task{text-align:left;font:inherit}button.task{align-items:flex-start;justify-content:flex-start}
 .when{font-weight:700;color:var(--en)}
 .todo{border:3px solid var(--gold);background:#fff;border-radius:14px;padding:12px 16px;margin:16px 0}
 .todo p{margin:4px 0}.todo .big{font-size:30px;font-weight:700;color:var(--en);line-height:1.3}.todo ul{margin:4px 0;padding-left:1.3em}
@@ -64,14 +70,17 @@ small.note{display:block;opacity:.8;margin-top:6px}
 </head>
 <body>
 <header><div class="in"><h1>共通入浴券アプリ</h1><span><span id="today"></span>　<button type="button" class="sub" id="reload">読みこみなおす</button></span></div></header>
-<nav><div class="in" id="nav">
+<nav id="nav"><div class="in">
 <a href="#home">きょう</a>
 <a href="#shime">朝のレジ締め</a>
+<a href="#fix">記録を直す</a>
+<button type="button" id="shainbtn" aria-expanded="false" aria-controls="shainmenu">社員作業 <span aria-hidden="true">▼</span></button>
+<a href="#log">記録を見る</a>
+</div>
+<div id="shainmenu" hidden>
 <a href="#tochu">途中で足した</a>
 <a href="#hojyu">社長在庫から足す</a>
 <a href="#teikyu">定休日</a>
-<a href="#fix">記録を直す</a>
-<a href="#log">記録を見る</a>
 </div></nav>
 <main>
 <div id="load">記録を読みこんでいます…</div><div class="card" id="pinbox" hidden><b>PIN を入れてください</b><p>共通入浴券アプリの PIN です（業務記録・お客様の声とは別）。この iPad は次から覚えます。</p><input id="pinIn" type="password" inputmode="numeric" autocomplete="off"><div class="acts"><button type="button" id="pinOk">これでOK</button></div><div class="msg ng" id="pinmsg"></div></div>
@@ -414,8 +423,9 @@ function vtext(e){const v=e.v||{};return FIELDS[e.kind]?FIELDS[e.kind].filter(f=
 function calc(r){const c=K.info(r.key);if(!c)return "";return r.e.kind==="shime"?"補充用から"+c.added+"部足して、小口"+bu(c.after.kog)+"・補充用"+bu(c.after.hoj):r.e.kind==="teikyu"?"補充用へ"+(c.plan.back+c.plan.fromBoss)+"部、社長在庫へ"+c.plan.toBoss+"部、はんぱ"+c.plan.hanpa+"枚":"小口"+bu(c.after.kog)+"・補充用"+bu(c.after.hoj)+"・社長在庫"+bu(c.after.boss)}
 function renderHome(){
  const d=today(),N=K.now();
- const tasks=[["shime","朝のレジ締め","朝スタッフ","11時まで"],["tochu","途中で足した","社員","小口在庫がなくなりそうなとき"],["teikyu","定休日","社員","定休日の朝のレジ締めのあと"]];
- $("tasks").innerHTML=tasks.map(t=>{const e=K.get(d,t[0]);return '<a class="card task" href="#'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span><small class="when">'+t[3]+'</small>'+(e?pill(["ok","済み "+stamp(e.at)+" "+e.name]):t[0]==="shime"?pill(["wait","まだ"]):"")+'</a>'}).join("");
+ const s0=K.get(d,"shime"),t0=K.get(d,"teikyu"),done=e=>pill(["ok","済み "+stamp(e.at)+" "+e.name]);
+ $("tasks").innerHTML='<a class="card task" href="#shime"><b>朝のレジ締め</b><span>朝スタッフ</span><small class="when">11時まで</small>'+(s0?done(s0):pill(["wait","まだ"]))+'</a>'+
+  '<a class="card task" href="#shain"><b>社員作業</b><span>社員</span><small class="when">途中で足した・社長在庫から足す・定休日</small>'+(t0?'<span>定休日 '+done(t0)+'</span>':'')+'</a>';
  const bad=[];for(let i=7;i>=0;i--){const dd=kenAddDays(d,-i);K.judgeDay(dd).forEach(x=>{if(x[0]==="ng")bad.push(jd(dd)+"　"+x[1])})}
  $("alerts").innerHTML=bad.length?'<div class="warn"><h3>合わないところがあります（この1週間）</h3><ul>'+bad.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>':"";
  const j=K.judgeDay(d);
@@ -442,9 +452,14 @@ function renderLog(){
 }
 function renderAll(){if(!ready)return;K=kenCore(ALL,AIR);renderHome();renderRefs();renderLog()}
 
-const VIEWS=["home","shime","tochu","hojyu","teikyu","fix","log"];
+const VIEWS=["home","shime","tochu","hojyu","teikyu","fix","log"],SHAIN=["tochu","hojyu","teikyu"];
+function shainMenu(open){$("shainmenu").hidden=!open;$("shainbtn").setAttribute("aria-expanded",String(open))}
+$("shainbtn").onclick=()=>shainMenu($("shainmenu").hidden);
 function route(){
- const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"home";
+ const h=location.hash.slice(1);
+ if(h==="shain")history.replaceState(null,"","#home");
+ const v=VIEWS.includes(h)?h:"home",sh=SHAIN.includes(v);
+ shainMenu(sh||h==="shain");$("shainbtn").classList.toggle("on",sh);
  for(const x of VIEWS)$("v-"+x).classList.toggle("on",x===v);
  for(const a of document.querySelectorAll("#nav a")){if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}
  if(v==="fix")fixOptions();
