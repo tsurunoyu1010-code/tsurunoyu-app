@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>共通入浴券アプリ</title>
-<meta name="claude:search" content="銭湯の共通入浴券の枚数を、毎日のレジ締め・昼の確認・社員の確認・定休日の作業ごとに記録するアプリです。入れた数がつじつまに合わないと「もう一度数えてください」と出し、記録を直したときは前の数も残します。在庫管理表・棚卸し記録の一種です。">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f7f1e3;--ink:#2a1a17;--en:#7a1f2b;--enbg:#7a1f2b;--gold:#c9a227;--line:#d9cbb2;--card:#fffaf0;--soft:#efe6d2;--ng:#b3261e;--ok:#2f6b3a}
@@ -57,6 +56,9 @@ th{font-size:14px}
 small.note{display:block;opacity:.8;margin-top:6px}
 #load{padding:12px 16px;background:var(--soft);border-radius:10px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+.when{font-weight:700;color:var(--en)}
+.todo{border:3px solid var(--gold);background:#fff;border-radius:14px;padding:12px 16px;margin:16px 0}
+.todo p{margin:4px 0}.todo .big{font-size:30px;font-weight:700;color:var(--en);line-height:1.3}.todo ul{margin:4px 0;padding-left:1.3em}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -64,10 +66,9 @@ small.note{display:block;opacity:.8;margin-top:6px}
 <header><div class="in"><h1>共通入浴券アプリ</h1><span><span id="today"></span>　<button type="button" class="sub" id="reload">読みこみなおす</button></span></div></header>
 <nav><div class="in" id="nav">
 <a href="#home">きょう</a>
-<a href="#shime">② 締め</a>
-<a href="#hiru">③ 昼の確認</a>
-<a href="#shain">④ 社員の確認</a>
-<a href="#hojyu">⑤ 社長在庫から足す</a>
+<a href="#shime">朝のレジ締め</a>
+<a href="#tochu">途中で足した</a>
+<a href="#hojyu">社長在庫から足す</a>
 <a href="#teikyu">定休日</a>
 <a href="#fix">記録を直す</a>
 <a href="#log">記録を見る</a>
@@ -84,42 +85,33 @@ small.note{display:block;opacity:.8;margin-top:6px}
 </section>
 
 <section class="v" id="v-shime">
-<h2>② レジ締め：券の枚数を記録する</h2>
-<p class="lead">朝シフトのスタッフが入れます。上から順番に数えて入れてください。</p>
-<form class="card" id="f-shime"></form>
+<h2>朝のレジ締め</h2>
+<p class="lead">朝スタッフが入れます。</p>
+<form class="card" id="f-shime" novalidate></form>
 </section>
 
-<section class="v" id="v-hiru">
-<h2>③ 昼の確認：小口在庫を確かめる</h2>
-<p class="lead">昼シフトのスタッフが、シフトの始めに確かめます。</p>
-<form class="card" id="f-hiru"></form>
-</section>
-
-<section class="v" id="v-shain">
-<h2>④ 社員の確認：裏金庫の補充用を確かめる</h2>
-<p class="lead">社員が、裏金庫の補充用をもう一度数えます。</p>
-<form class="card" id="f-shain"></form>
-<h2>原因のメモ</h2>
-<p class="lead">「合いません」の知らせが来た日は、調べてわかったことを書いてください。</p>
-<form class="card" id="f-note"></form>
+<section class="v" id="v-tochu">
+<h2>途中で足した</h2>
+<p class="lead">小口在庫がなくなりそうなとき、社員が裏金庫の補充用から足して入れます。</p>
+<form class="card" id="f-tochu" novalidate></form>
 </section>
 
 <section class="v" id="v-hojyu">
-<h2>⑤ 補充用が足りないとき：社長在庫から足す</h2>
-<p class="lead">社員が、社長と相談して足したあとに入れます。補充用は40部までです。</p>
-<form class="card" id="f-hojyu"></form>
+<h2>社長在庫から足す</h2>
+<p class="lead">裏金庫の補充用が足りないとき、社員が社長在庫から足して入れます。</p>
+<form class="card" id="f-hojyu" novalidate></form>
 <h2>社長在庫がほかで動いたとき</h2>
-<p class="lead">券を買い足した・組合への精算で出したなど、定休日と⑤のほかで社長在庫が動いたときに、社長か社員が、動いたあとの数を入れます。</p>
-<form class="card" id="f-boss"></form>
+<p class="lead">券を買い足した・組合への精算で出したなどのときに、社長か社員が、動いたあとの数を入れます。</p>
+<form class="card" id="f-boss" novalidate></form>
 </section>
 
 <section class="v" id="v-teikyu">
-<h2>定休日：1週間分を記録する</h2>
-<p class="lead">お金担当が入れます。作業をしながら、上から順番に入れてください。この入力をした日が、次の1週間の始まりになります。</p>
-<form class="card" id="f-teikyu"></form>
-<h2>定休日の確認</h2>
-<p class="lead">社長か、お金担当以外の社員が、もう一度数えて押します。</p>
-<form class="card" id="f-tcheck"></form>
+<h2>定休日</h2>
+<p class="lead">社員が、朝のレジ締めのあとに入れます。上から順番に入れてください。</p>
+<form class="card" id="f-teikyu" novalidate></form>
+<h2>もう一人の確認</h2>
+<p class="lead">社長か、作業した人とは別の社員が、もう一度数えて押します。</p>
+<form class="card" id="f-tcheck" novalidate></form>
 </section>
 
 <section class="v" id="v-fix">
@@ -144,91 +136,138 @@ small.note{display:block;opacity:.8;margin-top:6px}
 </section>
 </main>
 <datalist id="names"></datalist>
-
 <script>
-/* 共通入浴券 — 判断のきまり（ページと Apps Script の両方で同じものを使う） */
-var KEN_KIND = {shime:"② 締め",hiru:"③ 昼の確認",shain:"④ 社員の確認",note:"原因のメモ",hojyu:"⑤ 社長在庫から足す",boss:"社長在庫がほかで動いた",teikyu:"定休日",tcheck:"定休日の確認"};
+/* 共通入浴券 — 判断のきまり（ページと Apps Script の両方で同じものを使う）2026-12-20 版
+   売るのは券売機だけ。売った部数＋小口在庫＋補充用＝50部。補充用は毎日は計算で出し、定休日に実物を数える */
+var KEN_START = "2026-12-22";   // これより前の日の記録は計算に入れない
+var KEN_KOGUCHI = 10, KEN_HOJYU = 40, KEN_ALL = 50;
+var KEN_KIND = {shime:"朝のレジ締め",tochu:"途中で足した",hojyu:"社長在庫から足した",boss:"社長在庫がほかで動いた",teikyu:"定休日",tcheck:"定休日の確認"};
+var KEN_MULTI = {tochu:1,hojyu:1,boss:1};   // 1日に何回も入れられる記録
 var KEN_FIELDS = {
- shime:[["case","受け取った入浴券の枚数（ケース保管分）","枚","番台下のケースに入っている券"],["koguchi","小口在庫の部数","部","足す前の数"],["added","小口在庫に足した部数","部","裏金庫の補充用から足して、小口在庫を10部（100枚）にする"],["hojyuAfter","足したあとの、裏金庫の補充用の部数","部","1部（10枚）の輪ゴムの束を数える"]],
- hojyu:[["add","社長在庫から補充用に足した部数","部",""],["bossAfter","足したあとの社長在庫の部数","部",""]],
+ shime:[["case","受け取った共通入浴券の枚数","枚","番台下のケースに入っている券を数える"],["sold","売れた部数","部","券売機の「グループ別日計」の「共通入浴券 10枚綴り」の数"],["koguchi","小口在庫の部数","部","共通入浴券を足す前に数える"]],
+ tochu:[["add","裏金庫の補充用から、小口在庫に足した部数","部",""]],
+ hojyu:[["add","社長在庫から、裏金庫の補充用に足した部数","部","補充用は40部まで"]],
  boss:[["bossAfter","動いたあとの社長在庫の部数","部","数え直した数を入れる"]],
- teikyu:[["case","ケースの枚数","枚","前の日の締めのあとに受け取った券"],["bag","まとめ袋の枚数","枚","1週間分の売上袋の券と、ケースの券を、まとめ袋に移したあと"],["koguchiAdd","小口在庫に足した部数","部","小口在庫を10部（100枚）にする。足りない分は、まとめ袋から足す"],["back","補充用に戻した部数（まとめ袋から）","部","まとめ袋の券で、補充用を40部（400枚）に戻す"],["fromBoss","社長在庫から補充用に足した部数","部","まとめ袋で足りなかったときだけ。なければ0"],["toBoss","社長在庫に入れた部数","部","残ったまとめ袋の券"],["bossAfter","入れたあとの社長在庫の部数","部",""]]
+ teikyu:[["count","裏金庫の補充用の部数","部","券を足す前に数える"],["bag","まとめ袋の枚数","枚","1週間分の売上袋の券と、前の週のはんぱの券をいっしょに数える"],["bossAfter","社長在庫の部数","部","下の「すること」が終わったあとに数える"]]
 };
 function kenAddDays(s,n){var p=s.split("-").map(Number);var d=new Date(Date.UTC(p[0],p[1]-1,p[2]+n));return d.getUTCFullYear()+"-"+("0"+(d.getUTCMonth()+1)).slice(-2)+"-"+("0"+d.getUTCDate()).slice(-2)}
 
+/* 定休日に、どこへ何部動かすか */
+function kenPlan(count,bag){
+ var bundles=Math.floor(bag/10),need=Math.max(0,KEN_HOJYU-count),back=Math.min(need,bundles);
+ return {back:back,fromBoss:need-back,toBoss:bundles-back,hanpa:bag-bundles*10};
+}
+
 function kenCore(ALL, AIR){
- var effMap=null, effArr=null;
- function eff(){if(effMap)return effMap;var m={};ALL.forEach(function(e){if(e.kind==="note")return;var k=e.day+"|"+e.kind;if(!m[k]||m[k].at<e.at)m[k]=e});effMap=m;return m}
- function effList(){if(effArr)return effArr;effArr=Object.keys(eff()).map(function(k){return effMap[k]}).sort(function(a,b){return a.day<b.day?-1:a.day>b.day?1:a.at-b.at});return effArr}
- function get(day,kind){return eff()[day+"|"+kind]||null}
- function prevOf(field,day,kind,at){var v=null,L=effList();for(var i=0;i<L.length;i++){var e=L[i];if(e.day===day&&e.kind===kind)continue;if(e.day>day)break;if(e.day===day&&at&&e.at>at)continue;var x=e.v&&e.v[field];if(typeof x==="number")v=x}return v}
- function prevHojyu(day,kind,at){return prevOf("hojyuAfter",day,kind,at)}
- function prevBoss(day,kind,at){return prevOf("bossAfter",day,kind,at)}
- function lastTeikyu(day){var t=null;effList().forEach(function(e){if(e.kind==="teikyu"&&e.day<=day)t=e.day});return t}
- function check(kind,v,day,at){
-  var w=[],prev=prevHojyu(day,kind,at),pb=prevBoss(day,kind,at);
-  if(kind==="shime"){
-   if(v.koguchi+v.added!==10)w.push("小口在庫が、足したあと10部になりません（"+v.koguchi+"部＋"+v.added+"部＝"+(v.koguchi+v.added)+"部）。");
-   if(v.koguchi>10)w.push("小口在庫は10部より多くならないはずです。");
-   if(prev!=null&&v.hojyuAfter!==prev-v.added)w.push("補充用は、前の数（"+prev+"部）−足した部数（"+v.added+"部）＝"+(prev-v.added)+"部になるはずです。");
-   if(v.hojyuAfter>40)w.push("補充用は40部より多くならないはずです。");
-  }
-  if(kind==="hojyu"){
-   if(prev!=null&&prev+v.add>40)w.push("足すと補充用が"+(prev+v.add)+"部になり、40部をこえます。");
-   if(pb!=null&&v.bossAfter!==pb-v.add)w.push("社長在庫は、前の数（"+pb+"部）−足した部数（"+v.add+"部）＝"+(pb-v.add)+"部になるはずです。");
-  }
-  if(kind==="teikyu"){
-   if(v.hojyuAfter!==40)w.push("補充用が40部になりません（前の数"+(prev==null?"不明":prev+"部")+"＋まとめ袋から"+v.back+"部＋社長在庫から"+v.fromBoss+"部）。");
-   if(pb!=null&&v.bossAfter!==pb+v.toBoss-v.fromBoss)w.push("社長在庫は、前の数（"+pb+"部）＋入れた部数（"+v.toBoss+"部）−補充用に足した部数（"+v.fromBoss+"部）＝"+(pb+v.toBoss-v.fromBoss)+"部になるはずです。");
-   var use=(v.koguchiAdd+v.back+v.toBoss)*10;
-   if(v.bag!==use)w.push("まとめ袋の枚数（"+v.bag+"枚）と、使った券（小口"+v.koguchiAdd+"部＋補充用"+v.back+"部＋社長在庫"+v.toBoss+"部＝"+use+"枚）が合いません。");
-  }
-  return w;
+ var recs=null, sim=null;
+ /* 直した記録は、はじめに入れた時刻の場所に置き、いちばん新しい数を使う */
+ function list(){
+  if(recs)return recs;
+  var byId={},m={};
+  ALL.forEach(function(e){if(e.id)byId[e.id]=e});
+  function root(e){var n=0;while(e.prevId&&byId[e.prevId]&&n++<50)e=byId[e.prevId];return e}
+  ALL.forEach(function(e){
+   if(!KEN_KIND[e.kind]||e.day<KEN_START)return;
+   var k=e.day+"|"+e.kind+(KEN_MULTI[e.kind]?"|"+(root(e).id||e.at):"");
+   var r=m[k];
+   if(!r)m[k]={key:k,e:e,t0:e.at};
+   else{if(e.at<r.t0)r.t0=e.at;if(e.at>=r.e.at)r.e=e}
+  });
+  recs=Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.e.day<b.e.day?-1:a.e.day>b.e.day?1:a.t0-b.t0});
+  return recs;
+ }
+ /* はじめから順に動かして、それぞれの記録のときの数と、合わないところを出す */
+ function run(){
+  if(sim)return sim;
+  var S={kog:null,hoj:null,boss:null,sold:0,fromBoss:0,cases:0,hanpa:0,teikyu:null,diff:0},out={};
+  list().forEach(function(r){
+   var e=r.e,v=e.v||{},w=[],c={before:{kog:S.kog,hoj:S.hoj,boss:S.boss}};
+   if(e.kind==="shime"){
+    var exp=S.kog==null?null:S.kog-v.sold;
+    if(v.koguchi>KEN_KOGUCHI)w.push("小口在庫は10部より多くならないはずです。");
+    else if(exp!=null&&v.koguchi!==exp)w.push("小口在庫は、前の数（"+S.kog+"部）−売れた部数（"+v.sold+"部）＝"+exp+"部になるはずです（数えた数は"+v.koguchi+"部）。");
+    var need=Math.max(0,KEN_KOGUCHI-v.koguchi);
+    c.added=S.hoj==null?need:Math.max(0,Math.min(need,S.hoj));
+    c.short=need-c.added;
+    if(c.short>0)w.push("裏金庫の補充用が"+c.short+"部足りません。");
+    S.kog=v.koguchi+c.added;if(S.hoj!=null)S.hoj-=c.added;
+    S.sold+=v.sold;S.cases+=v.case;
+    if(S.teikyu&&S.hoj!=null){c.total=S.sold+S.kog+S.hoj-S.fromBoss;c.diff=c.total-KEN_ALL;c.same=c.diff!==0&&c.diff===S.diff;S.diff=c.diff}
+   }else if(e.kind==="tochu"){
+    if(S.hoj!=null&&v.add>S.hoj)w.push("裏金庫の補充用は"+S.hoj+"部のはずなので、"+v.add+"部は足せません。");
+    if(S.kog!=null)S.kog+=v.add;if(S.hoj!=null)S.hoj-=v.add;
+   }else if(e.kind==="hojyu"){
+    if(S.hoj!=null&&S.hoj+v.add>KEN_HOJYU)w.push("足すと補充用が"+(S.hoj+v.add)+"部になり、40部をこえます。");
+    if(S.boss!=null&&v.add>S.boss)w.push("社長在庫は"+S.boss+"部のはずなので、"+v.add+"部は足せません。");
+    if(S.hoj!=null)S.hoj+=v.add;if(S.boss!=null)S.boss-=v.add;S.fromBoss+=v.add;
+   }else if(e.kind==="boss"){S.boss=v.bossAfter;
+   }else if(e.kind==="teikyu"){
+    c.first=!S.teikyu;c.plan=kenPlan(v.count,v.bag);
+    if(v.count>KEN_HOJYU)w.push("補充用は40部より多くならないはずです。");
+    if(!c.first){
+     if(S.hoj!=null&&v.count!==S.hoj)w.push("裏金庫の補充用は"+S.hoj+"部のはずです（数えた数は"+v.count+"部）。");
+     c.total=S.sold+S.kog+v.count-S.fromBoss;
+     c.bagExp=S.cases+S.hanpa;
+     if(v.bag!==c.bagExp)w.push("まとめ袋は、毎朝の枚数の合計（"+S.cases+"枚）＋前の週のはんぱ（"+S.hanpa+"枚）＝"+c.bagExp+"枚になるはずです（数えた数は"+v.bag+"枚）。");
+    }
+    if(S.boss!=null){var be=S.boss+c.plan.toBoss-c.plan.fromBoss;if(v.bossAfter!==be)w.push("社長在庫は、前の数（"+S.boss+"部）＋入れた部数（"+c.plan.toBoss+"部）−足した部数（"+c.plan.fromBoss+"部）＝"+be+"部になるはずです（数えた数は"+v.bossAfter+"部）。")}
+    if(S.kog==null)S.kog=KEN_KOGUCHI;
+    S.hoj=KEN_HOJYU;S.boss=v.bossAfter;S.sold=0;S.fromBoss=0;S.cases=0;S.hanpa=c.plan.hanpa;S.teikyu=e.day;S.diff=S.kog-KEN_KOGUCHI;
+   }
+   c.after={kog:S.kog,hoj:S.hoj,boss:S.boss,hanpa:S.hanpa,sold:S.sold,cases:S.cases,teikyu:S.teikyu};
+   c.w=w;out[r.key]=c;
+  });
+  S.out=out;sim=S;return S;
+ }
+ function now(){run();return {kog:sim.kog,hoj:sim.hoj,boss:sim.boss,hanpa:sim.hanpa,sold:sim.sold,cases:sim.cases,teikyu:sim.teikyu}}
+ function info(key){return run().out[key]||null}
+ function day(d){return list().filter(function(r){return r.e.day===d})}
+ function get(d,kind){var L=day(d).filter(function(r){return r.e.kind===kind});return L.length?L[L.length-1].e:null}
+ function live(e){return list().some(function(r){return r.e===e})}
+ /* 入れる前の確かめ：いま入れたらどうなるか */
+ function preview(doc,at){
+  var e={id:"__new",at:at,kind:doc.kind,day:doc.day,name:"",v:doc.v,prevId:doc.prevId||""};
+  var k=kenCore(ALL.concat([e]),AIR),r=k.list().filter(function(x){return x.e===e})[0];
+  return r?k.info(r.key):{w:[]};
  }
  /* items: [レベル, 文, キー]。レベル ok / ng / wait */
- function judgeDay(day){
-  var it=[],s=get(day,"shime"),h=get(day,"hiru"),c=get(day,"shain"),t=get(day,"teikyu"),tc=get(day,"tcheck");
-  if(s){var w=check("shime",s.v,day,s.at);it.push(w.length?["ng","締め：数のつじつまが合わない（"+w.join(" ")+"）","shime"]:["ok","締め：入力済み","shime"]);if(s.recount)it.push(["ng","締め：数え直しても合わない数で記録された","recount"])}
-  if(h)it.push(h.v.ok?["ok","昼：確認済み","hiru"]:["ng","昼：小口在庫が"+h.v.count+"部だった","hiru"]);
-  if(c)it.push(c.v.ok?["ok","社員：確認済み","shain"]:["ng","社員：補充用が"+c.v.count+"部（締めでは"+(s?s.v.hojyuAfter:"?")+"部）","shain"]);
-  ["hojyu","boss"].forEach(function(k){var e=get(day,k);if(e){var w=check(k,e.v,day,e.at);if(w.length)it.push(["ng",KEN_KIND[k]+"：数のつじつまが合わない（"+w.join(" ")+"）",k])}});
-  if(t){var w2=check("teikyu",t.v,day,t.at);it.push(w2.length?["ng","定休日：数のつじつまが合わない（"+w2.join(" ")+"）","teikyu"]:["ok","定休日：入力済み","teikyu"]);it.push(tc?["ok","定休日：確認済み","tcheck"]:["wait","定休日：確認まだ","tcheck"])}
-  var aday=kenAddDays(day,-1);
+ function judgeDay(d){
+  var it=[],L=day(d);
+  L.forEach(function(r){
+   var e=r.e,c=info(r.key),n=KEN_KIND[e.kind];
+   if(c.w.length)it.push(["ng",n+"："+c.w.join(" "),e.kind]);
+   else if(e.kind==="shime"||e.kind==="teikyu")it.push(["ok",n+"：入力済み",e.kind]);
+   if(e.kind==="shime"&&c.total!=null)it.push(c.diff===0?["ok","50部：合っている","fifty"]:[c.same?"wait":"ng","50部："+c.total+"部（"+(c.diff>0?"+":"")+c.diff+"部）"+(c.same?"。前の日からのずれ":""),"fifty"]);
+   if(e.kind==="teikyu"&&c.total!=null)it.push(c.total===KEN_ALL?["ok","1週間の50部：合っている","fifty"]:["ng","1週間の50部："+c.total+"部（"+(c.total>KEN_ALL?"+":"")+(c.total-KEN_ALL)+"部）","fifty"]);
+  });
+  if(get(d,"teikyu"))it.push(get(d,"tcheck")?["ok","定休日：もう一人の確認済み","tcheck"]:["wait","定休日：もう一人の確認まだ","tcheck"]);
+  var s=get(d,"shime");
   if(s){
-   var a=AIR[aday];
-   if(a){
-    if(typeof a.uketori==="number"){if(s.v.case>a.uketori)it.push(["ng","受取：ケース"+s.v.case+"枚が、Airレジの受取"+a.uketori+"枚より多い（受取の押し忘れ）","uke"]);else if(s.v.case<a.uketori)it.push(["ng","受取：ケース"+s.v.case+"枚が、Airレジの受取"+a.uketori+"枚より少ない","uke"]);else it.push(["ok","受取：Airレジと同じ","uke"])}
-    var T=lastTeikyu(aday);
-    if(T){var sum=0,miss=false;for(var d=T;d<=aday;d=kenAddDays(d,1)){var x=AIR[d];if(!x||typeof x.watasu!=="number"){miss=true;break}sum+=x.watasu}
-     if(!miss){var boss=0;effList().forEach(function(e){if(e.kind==="hojyu"&&e.day>T&&e.day<=day)boss+=e.v.add});
-      var total=sum-boss+(s.v.koguchi+s.v.added)+s.v.hojyuAfter;
-      it.push(total===50?["ok","50部：合っている","fifty"]:["ng","50部："+total+"部（"+(total>50?"+":"")+(total-50)+"部ずれ）","fifty"])}}
-   }else it.push(["wait","Airレジの数：まだ届いていない","air"]);
+   var a=AIR[kenAddDays(d,-1)];
+   if(a&&typeof a.uketori==="number"){
+    var x=s.v.case,u=a.uketori;
+    it.push(x===u?["ok","受取：Airレジと同じ","uke"]:["ng","受取：ケースの"+x+"枚が、Airレジの受取"+u+"枚より"+(x>u?"多い（受取の押し忘れ）":"少ない"),"uke"]);
+   }else it.push(["wait","Airレジの受取の数：まだ届いていない","air"]);
   }
-  if(t){var T0=lastTeikyu(kenAddDays(day,-1));if(T0){var sm=0,ms=false;for(var d2=T0;d2<day;d2=kenAddDays(d2,1)){var y=AIR[d2];if(!y||typeof y.uketori!=="number"){ms=true;break}sm+=y.uketori}
-   if(!ms)it.push(sm===t.v.bag?["ok","まとめ袋：Airレジの受取と同じ","bag"]:["ng","まとめ袋："+t.v.bag+"枚／Airレジの受取"+sm+"枚","bag"])}
-   var ay=AIR[aday];if(ay&&typeof ay.uketori==="number"&&t.v.case!==ay.uketori)it.push(["ng","定休日のケース"+t.v.case+"枚が、前の日のAirレジの受取"+ay.uketori+"枚とちがう","tuke"])}
   return it;
  }
- return {eff:eff,effList:effList,get:get,prevHojyu:prevHojyu,prevBoss:prevBoss,lastTeikyu:lastTeikyu,check:check,judgeDay:judgeDay};
+ return {list:list,info:info,now:now,day:day,get:get,live:live,preview:preview,judgeDay:judgeDay};
 }
 
 (function(){
 "use strict";
-/* 共通入浴券用の Apps Script（gas/ken.gs をデプロイした URL） */
+/* 共通入浴券用の Apps Script（ken.gs をデプロイした URL） */
 const KEN_API = "https://script.google.com/macros/s/AKfycbx4P_hibykRiFwvb_ho8l2pSJiQBRZRNlov77zZTxJLEXp4g-xGtKUFdDTpNro5_qWfUQ/exec", KEN_KEY = "pIY65MRLBfWjo3dtYhKlmshDAPbGMS6S";
 const $=id=>document.getElementById(id);
-document.head.insertAdjacentHTML("beforeend","<style>.when{display:inline-block;font-size:.85em;color:#7a1e2c;font-weight:600}.task .when{display:block;margin:.2em 0}</style>");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const p2=n=>String(n).padStart(2,"0");
 const today=()=>{const d=new Date(Date.now()+9*3600e3);return d.getUTCFullYear()+"-"+p2(d.getUTCMonth()+1)+"-"+p2(d.getUTCDate())};
-const addDays=kenAddDays;
 const WD="日月火水木金土";
-const jd=s=>{const p=s.split("-").map(Number);const d=new Date(Date.UTC(p[0],p[1]-1,p[2]));return (p[1])+"/"+p[2]+"（"+WD[d.getUTCDay()]+"）"};
+const jd=s=>{const p=s.split("-").map(Number);const d=new Date(Date.UTC(p[0],p[1]-1,p[2]));return p[1]+"/"+p[2]+"（"+WD[d.getUTCDay()]+"）"};
 const stamp=t=>{const d=new Date(t+9*3600e3);return (d.getUTCMonth()+1)+"/"+d.getUTCDate()+" "+p2(d.getUTCHours())+":"+p2(d.getUTCMinutes())};
 const KIND=KEN_KIND,FIELDS=KEN_FIELDS;
 
-/* 業務記録・お客様の声と同じ端末の記憶（tny_ で始まる） */
+/* 端末の記憶（tny_ で始まる） */
 function lsGet(k){try{return localStorage.getItem("tny_"+k)}catch(e){return null}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem("tny_"+k);else localStorage.setItem("tny_"+k,v)}catch(e){}}
 let PIN=lsGet("kenPin")||"";
@@ -253,161 +292,157 @@ $("pinOk").onclick=()=>{PIN=$("pinIn").value.trim();if(PIN)load()};
 $("pinIn").addEventListener("keydown",e=>{if(e.key==="Enter")$("pinOk").click()});
 $("reload").onclick=()=>load();
 
-const names=()=>{const s=new Set();for(const e of ALL)if(e.name)s.add(e.name);return [...s].sort()};
-const remember=n=>lsSet("staff",n);
+const names=()=>[...new Set(ALL.map(e=>e.name).filter(Boolean))].sort();
 const lastName=()=>lsGet("staff")||"";
+async function save(doc){const e=await api("add",doc);ALL.push(e);lsSet("staff",doc.name);renderAll();return e}
 
-async function save(doc){
- const e=await api("add",doc);
- ALL.push(e);remember(doc.name);renderAll();
- return e;
+const nameField=id=>'<label class="f" for="'+id+'">名前<small>はじめての人は打ちこみます。2回目からは候補から選べます。</small></label><input id="'+id+'" list="names" autocomplete="off">';
+const numFields=(kind,px,pre)=>FIELDS[kind].map((f,i)=>'<label class="f" for="'+px+'-'+f[0]+'"><span class="row"><span class="num">'+(i+1)+'</span>'+f[1]+'</span>'+(f[3]?'<small>'+f[3]+'</small>':'')+'</label><div class="row"><input type="number" inputmode="numeric" min="0" step="1" id="'+px+'-'+f[0]+'" value="'+(pre&&pre[f[0]]!=null?esc(pre[f[0]]):"")+'"><span class="unit">'+f[2]+'</span></div>'+(kind==="teikyu"&&f[0]==="bag"?'<div class="todo" data-todo hidden></div>':'')).join("")+(kind==="shime"?'<div class="todo" data-todo hidden></div>':'');
+const num=x=>x!==""&&Number.isInteger(Number(x))&&Number(x)>=0?Number(x):null;
+function readNums(kind,form,px){const v={};for(const f of FIELDS[kind]){const n=num(form.querySelector('#'+px+'-'+f[0]).value);if(n==null)return null;v[f[0]]=n}return v}
+const errMsg=e=>e.message==="LOCK"?"PIN のまちがいが続いたので、30分止めています。少し待ってからやり直してください":e.message==="PIN"?"PIN が違います。上の「読みこみなおす」から入れ直してください":(e.message||String(e));
+const bu=n=>n==null?"記録なし":n+"部";
+
+/* 「すること」：入れた数から、アプリが計算して出す */
+function todo(kind,f,prevId,day){
+ const box=f.querySelector("[data-todo]");if(!box)return;
+ const val=k=>num(f.querySelector("[id$='-"+k+"']").value);
+ if(kind==="shime"){
+  const sold=val("sold"),kog=val("koguchi");
+  if(sold==null||kog==null){box.hidden=true;return}
+  const c=K.preview({kind,day,prevId,v:{case:val("case")||0,sold,koguchi:kog}},Date.now());
+  box.hidden=false;
+  box.innerHTML=(c.w.length?'<p class="ng"><b>もう一度数えてください。</b><br>'+c.w.map(esc).join("<br>")+'</p>':'')+
+   (c.added>0?'<p>裏金庫の補充用から</p><p class="big">'+c.added+'部 足してください</p><p>小口在庫が '+(kog+c.added)+'部 になります。補充用の残りは '+bu(c.after.hoj)+'（アプリの計算）。</p>':c.short>0?'':'<p class="big">足さなくて大丈夫です</p>')+
+   (c.short>0?'<p class="ng"><b>補充用が足りません。レジ締めのLINEグループで知らせてください。</b></p>':'');
+ }else{
+  const count=val("count"),bag=val("bag");
+  if(count==null||bag==null){box.hidden=true;return}
+  const p=kenPlan(count,bag),c=K.preview({kind,day,prevId,v:{count,bag,bossAfter:0}},Date.now()),w=c.w.filter(x=>!x.startsWith("社長在庫"));
+  box.hidden=false;
+  box.innerHTML=(w.length?'<p class="ng"><b>もう一度数えてください。</b><br>'+w.map(esc).join("<br>")+'</p>':'')+'<p><b>すること</b></p><ul>'+
+   '<li>まとめ袋から、補充用に <b>'+p.back+'部</b> 足す</li>'+
+   (p.fromBoss?'<li>社長在庫から、補充用に <b>'+p.fromBoss+'部</b> 足す</li>':'')+
+   (p.toBoss?'<li>余った <b>'+p.toBoss+'部</b> を、社長在庫に入れる</li>':'')+
+   '<li>はんぱの <b>'+p.hanpa+'枚</b> は、まとめ袋に残す</li></ul><p>補充用は40部になります。</p>';
+ }
 }
 
-function nameField(id){return '<label class="f" for="'+id+'">名前<small>はじめての人は打ちこみます。2回目からは候補から選べます。</small></label><input id="'+id+'" list="names" autocomplete="off" required>'}
-function numFields(kind,pre,px){px=px||kind;return FIELDS[kind].map((f,i)=>'<label class="f" for="'+px+'-'+f[0]+'"><span class="row"><span class="num">'+(i+1)+'</span>'+f[1]+'</span>'+(f[3]?'<small>'+f[3]+'</small>':'')+'</label><div class="row"><input type="number" inputmode="numeric" min="0" step="1" id="'+px+'-'+f[0]+'" required value="'+(pre&&pre[f[0]]!=null?esc(pre[f[0]]):"")+'"><span class="unit">'+f[2]+'</span></div>').join("")}
-function readNums(kind,form,px){px=px||kind;const v={};for(const f of FIELDS[kind]){const x=form.querySelector('#'+px+'-'+f[0]).value;if(x===""||isNaN(Number(x)))return null;v[f[0]]=Number(x)}return v}
-const errMsg=e=>e.message==="LOCK"?"PIN のまちがいが続いたので、30分止めています。少し待ってからやり直してください":e.message==="PIN"?"PIN が違います。上の「読みこみなおす」から入れ直してください":(e.message||String(e));
+/* 一時保存：その日のうち、このiPadの中だけに残す */
+const draftKey=kind=>"kenDraft_"+kind;
+const inputsOf=f=>[...f.querySelectorAll("input")];
+function keepDraft(f,kind){const v={};inputsOf(f).forEach(i=>{if(i.value!=="")v[i.id]=i.value});lsSet(draftKey(kind),JSON.stringify({day:today(),t:Date.now(),v}))}
+function loadDraft(f,kind){
+ let d=null;try{d=JSON.parse(lsGet(draftKey(kind))||"null")}catch(e){}
+ if(!d||d.day!==today()){lsSet(draftKey(kind),null);return}
+ const nm=inputsOf(f).find(i=>i.id.endsWith("-name"));
+ const has=Object.keys(d.v).some(k=>!nm||k!==nm.id);
+ inputsOf(f).forEach(i=>{if(d.v[i.id]!=null)i.value=d.v[i.id]});
+ if(has)f.querySelector(".out").innerHTML='<p class="msg">'+esc(stamp(d.t))+' の途中の入力をもどしました。続きから入れてください。</p>';
+}
 
-function guarded(form,kind,build){
- form.onsubmit=async ev=>{
+function makeForm(id,kind,label,extra,finish){
+ const f=$(id);
+ f.innerHTML='<div class="ref" id="'+kind+'-ref"></div>'+numFields(kind,kind)+(extra||"")+nameField(kind+"-name")+'<div class="acts"><button>'+label+'</button><button type="button" class="sub" data-keep>一時保存</button></div><div class="out"></div>';
+ const out=f.querySelector(".out"),nm=f.querySelector("#"+kind+"-name");
+ nm.value=lastName();loadDraft(f,kind);
+ f.addEventListener("input",()=>{f.dataset.again="";keepDraft(f,kind);todo(kind,f,"",today())});
+ f.querySelector("[data-keep]").onclick=()=>{keepDraft(f,kind);out.innerHTML='<div class="done">一時保存しました。まだ記録はしていません。きょうのうちに、このiPadで続きを入れてください。</div>'};
+ f.onsubmit=async ev=>{
   ev.preventDefault();
-  const out=form.querySelector(".out");
   if(!ready){out.innerHTML='<p class="msg ng">記録をまだ読みこめていません。</p>';return}
-  const d=build();if(!d){out.innerHTML='<p class="msg ng">入っていない数があります。</p>';return}
-  const w=d.v?K.check(kind,d.v,d.day,null):[];
-  if(w.length&&!form.dataset.again){
-   form.dataset.again="1";
-   out.innerHTML='<div class="warn"><h3>もう一度数えてください</h3><ul>'+w.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><p>数え直して、ちがっていたら上の数を直してから、もう一度「記録する」を押してください。<br>数え直しても同じ数なら、そのまま「記録する」を押してください（社員に知らせが出ます）。</p></div>';
+  const v=readNums(kind,f,kind),n=nm.value.trim();
+  if(!v||!n||(finish&&!finish(v,f))){out.innerHTML='<p class="msg ng">入っていない所があります。</p>';return}
+  const d={kind,day:today(),name:n,v};
+  if(!KEN_MULTI[kind]&&K.get(d.day,kind)){out.innerHTML='<p class="msg ng">きょうはもう記録があります。直すときは「記録を直す」を使ってください。</p>';return}
+  const w=K.preview(d,Date.now()).w;
+  if(w.length&&!f.dataset.again){
+   f.dataset.again="1";
+   out.innerHTML='<div class="warn"><h3>もう一度数えてください</h3><ul>'+w.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><p>数え直して、ちがっていたら上の数を直してください。<br>同じ数なら、そのままもう一度「'+label+'」を押してください。</p></div>';
    return;
   }
-  form.dataset.again="";
-  if(w.length)d.recount=true;
-  const btn=form.querySelector("button");btn.disabled=true;
-  try{out.innerHTML='<p class="msg">記録しています…</p>';await save(d);out.innerHTML='<div class="done">記録しました（'+esc(jd(d.day))+'・'+esc(d.name)+'）。</div>'}
+  f.dataset.again="";if(w.length)d.recount=true;
+  const btn=f.querySelector("button");btn.disabled=true;
+  try{out.innerHTML='<p class="msg">記録しています…</p>';await save(d);lsSet(draftKey(kind),null);
+   inputsOf(f).forEach(i=>{if(i!==nm)i.value=""});todo(kind,f,"",today());
+   out.innerHTML='<div class="done">記録しました（'+esc(jd(d.day))+'・'+esc(n)+'）。'+(kind==="shime"?'<br>ケースの券を、きょうの売上袋に入れてください。<br>券売機の共通入浴券が「売り切れ」なら、元にもどしてください。':kind==="teikyu"?'<br>社長か別の社員が、もう一度数えて、下の「確かめました」を押してください。':'')+'</div>'}
   catch(e){out.innerHTML='<p class="msg ng">記録できませんでした：'+esc(errMsg(e))+'</p>'}
   btn.disabled=false;
  };
- form.addEventListener("input",()=>{form.dataset.again=""});
-}
-function simpleForm(id,kind,extra,build){
- const f=$(id);
- f.innerHTML='<div class="ref" id="'+kind+'-ref"></div>'+numFields(kind)+(extra||"")+nameField(kind+"-name")+'<div class="acts"><button>記録する</button></div><div class="out"></div>';
- f.querySelector("#"+kind+"-name").value=lastName();
- guarded(f,kind,()=>{const v=readNums(kind,f);const n=f.querySelector("#"+kind+"-name").value.trim();if(!v||!n)return null;return build(v,n,f)});
 }
 function buildForms(){
- simpleForm("f-shime","shime","",(v,n)=>({kind:"shime",day:today(),name:n,v}));
- simpleForm("f-hojyu","hojyu","",(v,n)=>{const p=K.prevHojyu(today(),"hojyu",null);v.hojyuAfter=(p==null?0:p)+v.add;return {kind:"hojyu",day:today(),name:n,v}});
- simpleForm("f-boss","boss",'<label class="f" for="boss-why">何があったか<small>例：神田で50部買い足した、組合への精算で出した</small></label><input id="boss-why" autocomplete="off">',
-  (v,n,f)=>{const r=f.querySelector("#boss-why").value.trim();if(!r)return null;v.reason=r;return {kind:"boss",day:today(),name:n,v}});
- simpleForm("f-teikyu","teikyu","",(v,n)=>{const p=K.prevHojyu(today(),"teikyu",null);v.hojyuAfter=(p==null?40-v.back-v.fromBoss:p)+v.back+v.fromBoss;if(p==null)v.firstTime=true;return {kind:"teikyu",day:today(),name:n,v}});
- buildCheck("f-hiru","hiru","確かめました（10部ありました）");
- buildCheck("f-shain","shain","確かめました（同じ数でした）");
+ makeForm("f-shime","shime","足しました・記録する");
+ makeForm("f-tochu","tochu","記録する");
+ makeForm("f-hojyu","hojyu","記録する");
+ makeForm("f-boss","boss","記録する",'<label class="f" for="boss-why">何があったか<small>例：神田で50部買い足した、組合への精算で出した</small></label><input id="boss-why" autocomplete="off">',(v,f)=>(v.reason=f.querySelector("#boss-why").value.trim()));
+ makeForm("f-teikyu","teikyu","記録する");
  const t=$("f-tcheck");
- t.innerHTML=nameField("tcheck-name")+'<div class="acts"><button>確かめました</button></div><div class="out"></div>';
- t.querySelector("#tcheck-name").value=lastName();
- t.onsubmit=async ev=>{ev.preventDefault();const out=t.querySelector(".out");const n=t.querySelector("#tcheck-name").value.trim();if(!n){out.innerHTML='<p class="msg ng">名前を入れてください。</p>';return}
-  if(!K.get(today(),"teikyu")){out.innerHTML='<p class="msg ng">きょうの定休日の記録がまだありません。</p>';return}
-  try{await save({kind:"tcheck",day:today(),name:n,v:{ok:true}});out.innerHTML='<div class="done">記録しました（'+esc(n)+'）。</div>'}catch(e){out.innerHTML='<p class="msg ng">記録できませんでした：'+esc(errMsg(e))+'</p>'}};
- const f=$("f-note");
- f.innerHTML='<label class="f" for="note-day">どの日のずれか</label><input type="date" id="note-day"><label class="f" for="note-t">わかったこと</label><textarea id="note-t"></textarea>'+nameField("note-name")+'<div class="acts"><button>記録する</button></div><div class="out"></div>';
- f.querySelector("#note-day").value=today();f.querySelector("#note-name").value=lastName();
- f.onsubmit=async ev=>{ev.preventDefault();const out=f.querySelector(".out");const day=f.querySelector("#note-day").value,tx=f.querySelector("#note-t").value.trim(),n=f.querySelector("#note-name").value.trim();
-  if(!day||!tx||!n){out.innerHTML='<p class="msg ng">日・わかったこと・名前を入れてください。</p>';return}
-  try{await save({kind:"note",day,name:n,v:{text:tx}});f.querySelector("#note-t").value="";out.innerHTML='<div class="done">記録しました。</div>'}catch(e){out.innerHTML='<p class="msg ng">記録できませんでした：'+esc(errMsg(e))+'</p>'}};
-}
-function buildCheck(id,kind,label){
- const f=$(id);
- f.innerHTML='<div class="ref" id="'+kind+'-ref"></div>'+nameField(id+"-name")+
- '<div class="acts"><button type="button" data-ok="1">'+label+'</button></div>'+
- '<label class="f" for="'+id+'-n">数が合わなかったときは、数えた数を入れる</label><div class="row"><input type="number" inputmode="numeric" min="0" step="1" id="'+id+'-n"><span class="unit">部</span></div>'+
- '<div class="acts"><button class="sub">この数を記録する</button></div><div class="out"></div>';
- f.querySelector("#"+id+"-name").value=lastName();
- const out=f.querySelector(".out");
- const send=async ok=>{
-  const n=f.querySelector("#"+id+"-name").value.trim();
-  if(!n){out.innerHTML='<p class="msg ng">名前を入れてください。</p>';return}
-  const d={kind,day:today(),name:n,v:{ok}};
-  if(!ok){const x=f.querySelector("#"+id+"-n").value;if(x===""){out.innerHTML='<p class="msg ng">数えた数を入れてください。</p>';return}d.v.count=Number(x);if(kind==="shain")d.v.hojyuAfter=d.v.count}
-  try{await save(d);out.innerHTML='<div class="done">記録しました（'+esc(n)+'）。'+(ok?'':'数が合わなかったことも記録しました。')+'</div>'}catch(e){out.innerHTML='<p class="msg ng">記録できませんでした：'+esc(errMsg(e))+'</p>'}
- };
- f.querySelector("[data-ok]").onclick=()=>send(true);
- f.onsubmit=ev=>{ev.preventDefault();send(false)};
+ t.innerHTML='<div class="ref" id="tcheck-ref"></div>'+nameField("tcheck-name")+'<div class="acts"><button>確かめました</button></div><div class="out"></div>';
+ t.onsubmit=async ev=>{ev.preventDefault();const out=t.querySelector(".out"),n=t.querySelector("#tcheck-name").value.trim(),e=K.get(today(),"teikyu");
+  const ng=m=>{out.innerHTML='<p class="msg ng">'+m+'</p>'};
+  if(!n)return ng("名前を入れてください。");
+  if(!e)return ng("きょうの定休日の記録がまだありません。");
+  if(e.name===n)return ng("作業した人とは別の人が確かめてください。");
+  try{await save({kind:"tcheck",day:today(),name:n,v:{ok:true}});out.innerHTML='<div class="done">記録しました（'+esc(n)+'）。</div>'}catch(x){ng('記録できませんでした：'+esc(errMsg(x)))}};
 }
 
 /* 記録を直す */
+const fixRecs=()=>K.day($("fixday").value).filter(r=>r.e.kind!=="tcheck");
 function fixOptions(){
- const day=$("fixday").value,sel=$("fixkind");
- const ks=Object.keys(KIND).filter(k=>k!=="note"&&K.get(day,k));
- sel.innerHTML=ks.length?ks.map(k=>'<option value="'+k+'">'+esc(KIND[k])+'</option>').join(""):'<option value="">この日の記録はありません</option>';
+ const L=fixRecs();
+ $("fixkind").innerHTML=L.length?L.map(r=>'<option value="'+esc(r.key)+'">'+esc(KIND[r.e.kind])+(KEN_MULTI[r.e.kind]?" "+esc(stamp(r.t0)):"")+'</option>').join(""):'<option value="">この日の記録はありません</option>';
  showFix();
 }
 function showFix(done){
- const day=$("fixday").value,kind=$("fixkind").value,f=$("f-fix");
- const cur=kind&&K.get(day,kind);
- if(!cur){f.hidden=true;$("fixmsg").textContent="";return}
+ const f=$("f-fix"),r=fixRecs().find(x=>x.key===$("fixkind").value);
+ if(!r){f.hidden=true;$("fixmsg").textContent="";return}
+ const cur=r.e,kind=cur.kind,day=cur.day;
  f.hidden=false;
  $("fixmsg").textContent=done?"直しました。前の数も記録に残っています。":"いまの記録："+stamp(cur.at)+" "+cur.name+" が入れた数";
- let body;
- if(FIELDS[kind])body=numFields(kind,cur.v,"fx");
- else if(kind==="tcheck"){f.innerHTML='<p>この記録は「確かめました」だけです。直すことはありません。</p>';return}
- else body='<label class="f" for="fix-count">数えた数（合っていたときは空のまま）</label><div class="row"><input type="number" inputmode="numeric" min="0" step="1" id="fix-count" value="'+(cur.v.count!=null?esc(cur.v.count):"")+'"><span class="unit">部</span></div>';
- f.innerHTML=body+'<label class="f" for="fix-why">直す理由</label><input id="fix-why" autocomplete="off">'+nameField("fix-name")+'<div class="acts"><button>直して記録する</button></div><div class="out"></div>';
+ f.innerHTML=numFields(kind,"fx",cur.v)+'<label class="f" for="fix-why">直す理由</label><input id="fix-why" autocomplete="off">'+nameField("fix-name")+'<div class="acts"><button>直して記録する</button></div><div class="out"></div>';
  f.querySelector("#fix-name").value=lastName();
- f.onsubmit=async ev=>{ev.preventDefault();const out=f.querySelector(".out");
-  const n=f.querySelector("#fix-name").value.trim();if(!n){out.innerHTML='<p class="msg ng">名前を入れてください。</p>';return}
-  let v;
-  if(FIELDS[kind]){v=readNums(kind,f,"fx");if(!v){out.innerHTML='<p class="msg ng">入っていない数があります。</p>';return}
-   if(cur.v.reason)v.reason=cur.v.reason;
-   if(kind==="hojyu"||kind==="teikyu"){const p=K.prevHojyu(day,kind,cur.at);v.hojyuAfter=(p==null?(kind==="teikyu"?40-v.back-v.fromBoss:0):p)+(kind==="hojyu"?v.add:v.back+v.fromBoss)}}
-  else{const x=f.querySelector("#fix-count").value;v=x===""?{ok:true}:{ok:false,count:Number(x)};if(kind==="shain"&&!v.ok)v.hojyuAfter=v.count}
-  try{await save({kind,day,name:n,v,fix:true,prevId:cur.id||"",prev:cur.v,prevName:cur.name,why:f.querySelector("#fix-why").value.trim()});showFix(true)}
+ f.onsubmit=async ev=>{ev.preventDefault();const out=f.querySelector(".out"),n=f.querySelector("#fix-name").value.trim(),v=readNums(kind,f,"fx");
+  if(!n||!v){out.innerHTML='<p class="msg ng">入っていない所があります。</p>';return}
+  if(cur.v.reason)v.reason=cur.v.reason;
+  try{await save({kind,day,name:n,v,fix:true,prevId:cur.id||"",prev:cur.v,prevName:cur.name,why:f.querySelector("#fix-why").value.trim()});fixOptions();$("fixkind").value=r.key;showFix(true)}
   catch(e){out.innerHTML='<p class="msg ng">記録できませんでした：'+esc(errMsg(e))+'</p>'}};
 }
 
 /* 表示 */
 const pill=i=>'<span class="pill '+i[0]+'">'+esc(i[1])+'</span>';
-function vtext(e){
- const v=e.v||{};
- if(FIELDS[e.kind])return FIELDS[e.kind].map(f=>f[1].replace(/（.*）/,"")+" "+v[f[0]]+f[2]).join("、")+(v.reason?"（"+v.reason+"）":"");
- if(e.kind==="note")return v.text||"";
- if(v.ok)return "確かめました";
- return "数えた数 "+v.count+"部";
-}
+function vtext(e){const v=e.v||{};return FIELDS[e.kind]?FIELDS[e.kind].filter(f=>v[f[0]]!=null).map(f=>f[1]+" "+v[f[0]]+f[2]).join("、")+(v.reason?"（"+v.reason+"）":""):v.ok?"確かめました":""}
+function calc(r){const c=K.info(r.key);if(!c)return "";return r.e.kind==="shime"?"補充用から"+c.added+"部足して、小口"+bu(c.after.kog)+"・補充用"+bu(c.after.hoj):r.e.kind==="teikyu"?"補充用へ"+(c.plan.back+c.plan.fromBoss)+"部、社長在庫へ"+c.plan.toBoss+"部、はんぱ"+c.plan.hanpa+"枚":"小口"+bu(c.after.kog)+"・補充用"+bu(c.after.hoj)+"・社長在庫"+bu(c.after.boss)}
 function renderHome(){
- const d=today(),T=K.lastTeikyu(d);
- const tasks=[["shime","② レジ締め","朝シフトのスタッフ","朝の営業のあと（10時ごろ）・12時まで"],["hiru","③ 昼の確認","昼シフトのスタッフ","シフトの始め・共通入浴券を売る前に"],["shain","④ 社員の確認","社員","② のあと・16時まで"],["teikyu","定休日","お金担当（定休日だけ）","定休日のうちに"]];
- $("tasks").innerHTML=tasks.map(t=>{const e=K.get(d,t[0]);return '<a class="card task" href="#'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span><small class="when">'+t[3]+'</small>'+(e?pill(["ok","済み "+stamp(e.at)+" "+e.name]):pill(["wait","まだ"]))+'</a>'}).join("");
- const ph=K.prevHojyu(addDays(d,1),"_",null),pb=K.prevBoss(addDays(d,1),"_",null);
- const bad=[];for(let i=7;i>=0;i--){const dd=addDays(d,-i);K.judgeDay(dd).forEach(x=>{if(x[0]==="ng")bad.push(jd(dd)+"　"+x[1])})}
- $("alerts").innerHTML=bad.length?'<div class="warn"><h3>合わないところがあります（この1週間）</h3><ul>'+bad.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><p>社員は原因を調べて、「④ 社員の確認」の下の「原因のメモ」に書いてください。</p></div>':"";
+ const d=today(),N=K.now();
+ const tasks=[["shime","朝のレジ締め","朝スタッフ","11時まで"],["tochu","途中で足した","社員","小口在庫がなくなりそうなとき"],["teikyu","定休日","社員","定休日の朝のレジ締めのあと"]];
+ $("tasks").innerHTML=tasks.map(t=>{const e=K.get(d,t[0]);return '<a class="card task" href="#'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span><small class="when">'+t[3]+'</small>'+(e?pill(["ok","済み "+stamp(e.at)+" "+e.name]):t[0]==="shime"?pill(["wait","まだ"]):"")+'</a>'}).join("");
+ const bad=[];for(let i=7;i>=0;i--){const dd=kenAddDays(d,-i);K.judgeDay(dd).forEach(x=>{if(x[0]==="ng")bad.push(jd(dd)+"　"+x[1])})}
+ $("alerts").innerHTML=bad.length?'<div class="warn"><h3>合わないところがあります（この1週間）</h3><ul>'+bad.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>':"";
  const j=K.judgeDay(d);
- $("nowbox").innerHTML='<p>この1週間の始まり（前の定休日）：<b>'+(T?esc(jd(T)):"まだ記録がありません")+'</b></p><p>裏金庫の補充用：<b>'+(ph==null?"まだ記録がありません":ph+"部")+'</b>　社長在庫：<b>'+(pb==null?"まだ記録がありません":pb+"部")+'</b></p><p>'+(j.length?j.map(pill).join(" "):"きょうの記録はまだありません。")+'</p>';
+ $("nowbox").innerHTML='<p>前の定休日：<b>'+(N.teikyu?esc(jd(N.teikyu)):"記録なし")+'</b></p><p>小口在庫：<b>'+bu(N.kog)+'</b>　裏金庫の補充用：<b>'+bu(N.hoj)+'</b>　社長在庫：<b>'+bu(N.boss)+'</b></p><p>今週売れた部数：<b>'+N.sold+'部</b>　まとめ袋のはんぱ：<b>'+N.hanpa+'枚</b></p><p>'+(j.length?j.map(pill).join(" "):"きょうの記録はまだありません。")+'</p>';
 }
 function renderRefs(){
- const d=today(),bs=b=>b==null?"記録なし":b+"部",s=K.get(d,"shime");
- const need='<b class="ng">先に「② 締め」を入れてください。</b><br>';
- $("shime-ref").innerHTML='<span class="when">いつ：朝の営業のあと（10時ごろ）・12時まで</span><br>'+(s?'<b>きょうはもう記録があります（'+esc(stamp(s.at))+' '+esc(s.name)+'）。</b>まちがいを直すときは「記録を直す」を使ってください。<br>':'')+'前の補充用の数：<b>'+bs(K.prevHojyu(d,"shime",null))+'</b>';
- $("hiru-ref").innerHTML='<span class="when">いつ：昼シフトの始め。共通入浴券を売る前に、必ず数える</span><br>'+(s?"":need)+'小口在庫が10部（100枚）あれば「確かめました」を押します。';
- $("shain-ref").innerHTML='<span class="when">いつ：② のあと・16時まで</span><br>'+(s?'朝シフトが入れた補充用の数：<b>'+esc(s.v.hojyuAfter)+'部</b>（'+esc(stamp(s.at))+' '+esc(s.name)+'）':need);
- $("hojyu-ref").innerHTML='<span class="when">いつ：② で補充用が足りないとわかったとき（その日のうち）</span><br>'+(s?"":need)+'いまの補充用の数：<b>'+bs(K.prevHojyu(d,"hojyu",null))+'</b>　いまの社長在庫：<b>'+bs(K.prevBoss(d,"hojyu",null))+'</b>';
- $("boss-ref").innerHTML='アプリの記録での社長在庫：<b>'+bs(K.prevBoss(d,"boss",null))+'</b>';
- const T=K.lastTeikyu(addDays(d,-1));
- $("teikyu-ref").innerHTML='<span class="when">いつ：定休日のうち</span><br>'+(K.get(addDays(d,-1),"shime")||!ALL.some(e=>e.kind==="shime")?"":'<b class="ng">前の日の「② 締め」の記録がありません。先に確かめてください。</b><br>')+'前の定休日：<b>'+(T?esc(jd(T)):"記録なし（はじめての定休日）")+'</b>　いまの補充用：<b>'+bs(K.prevHojyu(d,"teikyu",null))+'</b>　いまの社長在庫：<b>'+bs(K.prevBoss(d,"teikyu",null))+'</b>';
+ const d=today(),N=K.now(),s=K.get(d,"shime"),t=K.get(d,"teikyu");
+ const already=e=>e?'<b>きょうはもう記録があります（'+esc(stamp(e.at))+' '+esc(e.name)+'）。</b>直すときは「記録を直す」を使ってください。':'';
+ $("shime-ref").innerHTML=s?already(s):'<span class="when">11時まで</span>　上から順番に入れてください。';
+ $("tochu-ref").innerHTML='いまの補充用：<b>'+bu(N.hoj)+'</b>（アプリの計算）';
+ $("hojyu-ref").innerHTML='いまの補充用：<b>'+bu(N.hoj)+'</b>　いまの社長在庫：<b>'+bu(N.boss)+'</b>';
+ $("boss-ref").innerHTML='アプリの記録での社長在庫：<b>'+bu(N.boss)+'</b>';
+ $("teikyu-ref").innerHTML=t?already(t):N.teikyu?(s?'':'<b class="ng">きょうの「朝のレジ締め」がまだです。先に入れてください。</b><br>')+'前の定休日：<b>'+esc(jd(N.teikyu))+'</b>　前の週のはんぱ：<b>'+N.hanpa+'枚</b>':'<b>はじめての定休日です。</b>小口在庫を10部（100枚）にそろえてから入れてください。';
+ $("tcheck-ref").innerHTML=t?'補充用が <b>40部</b>、社長在庫が <b>'+t.v.bossAfter+'部</b> あるか数えてください。':'上の定休日の記録が終わってから押します。';
  $("names").innerHTML=names().map(n=>'<option value="'+esc(n)+'">').join("");
+ for(const k of ["shime","teikyu"])todo(k,$("f-"+k),"",d);
 }
 function renderLog(){
- const days=[...new Set(ALL.filter(e=>e.kind!=="note").map(e=>e.day))].sort().reverse().slice(0,60);
- $("daytable").innerHTML='<thead><tr><th>日</th><th>締め</th><th>判断</th><th>メモ</th></tr></thead><tbody>'+days.map(d=>{const s=K.get(d,"shime");const notes=ALL.filter(e=>e.kind==="note"&&e.day===d).map(e=>esc(e.name)+"："+esc(e.v.text)).join("<br>");
-  return '<tr><td>'+esc(jd(d))+'</td><td>'+(s?esc(vtext(s)):"")+'</td><td>'+K.judgeDay(d).map(pill).join(" ")+'</td><td>'+notes+'</td></tr>'}).join("")+'</tbody>';
- const E=K.eff();
- const all=ALL.slice().sort((a,b)=>b.at-a.at).slice(0,300);
- $("alltable").innerHTML='<thead><tr><th>入れた時</th><th>どの日</th><th>記録</th><th>名前</th><th>数</th></tr></thead><tbody>'+all.map(e=>{const live=e.kind==="note"||E[e.day+"|"+e.kind]===e;
-  return '<tr'+(live?'':' class="old"')+'><td>'+esc(stamp(e.at))+'</td><td>'+esc(jd(e.day))+'</td><td>'+esc(KIND[e.kind]||e.kind)+(e.fix?'（直した）':'')+(live?'':'（直す前）')+'</td><td>'+esc(e.name)+'</td><td>'+esc(vtext(e))+(e.fix?'<br><small>前：'+esc(e.prevName||"")+'「'+esc(vtext({kind:e.kind,v:e.prev||{}}))+'」'+(e.why?' 理由：'+esc(e.why):'')+'</small>':'')+(e.recount?'<br><small class="ng">数え直しても合わない数で記録</small>':'')+'</td></tr>'}).join("")+'</tbody>';
+ const days=[...new Set(K.list().map(r=>r.e.day))].reverse().slice(0,60);
+ $("daytable").innerHTML='<thead><tr><th>日</th><th>記録</th><th>判断</th></tr></thead><tbody>'+days.map(d=>'<tr><td>'+esc(jd(d))+'</td><td>'+K.day(d).map(r=>'<b>'+esc(KIND[r.e.kind])+'</b>：'+esc(vtext(r.e))+(r.e.kind==="tcheck"?"":'<br><small>→ '+esc(calc(r))+'</small>')).join("<br>")+'</td><td>'+K.judgeDay(d).map(pill).join(" ")+'</td></tr>').join("")+'</tbody>';
+ const all=ALL.filter(e=>KIND[e.kind]&&e.day>=KEN_START).sort((a,b)=>b.at-a.at).slice(0,300);
+ $("alltable").innerHTML='<thead><tr><th>入れた時</th><th>どの日</th><th>記録</th><th>名前</th><th>数</th></tr></thead><tbody>'+all.map(e=>{const live=K.live(e);
+  return '<tr'+(live?'':' class="old"')+'><td>'+esc(stamp(e.at))+'</td><td>'+esc(jd(e.day))+'</td><td>'+esc(KIND[e.kind])+(e.fix?'（直した）':'')+(live?'':'（直す前）')+'</td><td>'+esc(e.name)+'</td><td>'+esc(vtext(e))+(e.fix?'<br><small>前：'+esc(e.prevName||"")+'「'+esc(vtext({kind:e.kind,v:e.prev||{}}))+'」'+(e.why?' 理由：'+esc(e.why):'')+'</small>':'')+(e.recount?'<br><small class="ng">数え直しても合わない数で記録</small>':'')+'</td></tr>'}).join("")+'</tbody>';
 }
-function renderAll(){if(!ready)return;K=kenCore(ALL,AIR);renderHome();renderRefs();renderLog();if(location.hash==="#fix")fixOptions()}
+function renderAll(){if(!ready)return;K=kenCore(ALL,AIR);renderHome();renderRefs();renderLog()}
 
-const VIEWS=["home","shime","hiru","shain","hojyu","teikyu","fix","log"];
+const VIEWS=["home","shime","tochu","hojyu","teikyu","fix","log"];
 function route(){
  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"home";
  for(const x of VIEWS)$("v-"+x).classList.toggle("on",x===v);
